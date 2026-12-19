@@ -1,59 +1,121 @@
-import { useTheme } from '../lib/theme'
-
-const sections = [
-  { id: 'hero', label: 'Inicio' },
-  { id: 'sobre-mi', label: 'Sobre mi' },
-  { id: 'proyectos', label: 'Proyectos' },
-  { id: 'contacto', label: 'Contacto' },
-]
+import { useLanguage } from '../lib/language'
+import { useTheme } from '../lib/theme-context'
 
 function NavBar() {
   const { theme, toggleTheme } = useTheme()
+  const { lang, setLang, t } = useLanguage()
+
+  const sections = [
+    { id: 'sobre-mi', label: t.nav.about },
+    { id: 'proyectos', label: t.nav.projects },
+    { id: 'contacto', label: t.nav.contact },
+  ]
 
   return (
-    <nav className="glass-nav fixed inset-x-0 top-0 z-50">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
-        <span className="text-fg text-sm font-medium">Carlos Díaz</span>
-        <div className="flex items-center gap-4 sm:gap-6">
-          <ul className="text-fg-muted flex gap-3 text-xs sm:gap-6 sm:text-sm">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="transition-colors hover:text-accent"
-                >
-                  {section.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <header className="sticky top-0 z-50 border-b border-line bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
+        <a
+          href="#hero"
+          aria-label={t.nav.homeAria}
+          className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-foreground transition-opacity hover:opacity-80"
+        >
+          <span className="flex size-7 items-center justify-center rounded-lg border border-line bg-surface font-mono text-xs font-semibold">
+            CD
+          </span>
+          <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+            carlosdev
+          </span>
+        </a>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <nav aria-label="Primary">
+            <ul className="flex items-center gap-3 text-xs font-medium text-muted-foreground sm:gap-5 sm:text-sm">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="transition-colors hover:text-foreground"
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <span className="h-4 w-px bg-line" aria-hidden="true" />
+
+          <div
+            role="group"
+            aria-label={t.nav.toggleLanguage}
+            className="flex items-center rounded-lg border border-line bg-surface p-0.5 font-mono text-[11px]"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('es')}
+              aria-pressed={lang === 'es'}
+              className={`rounded-md px-1.5 py-0.5 transition-colors ${
+                lang === 'es'
+                  ? 'bg-background font-medium text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className={`rounded-md px-1.5 py-0.5 transition-colors ${
+                lang === 'en'
+                  ? 'bg-background font-medium text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Cambiar tema"
-            className="text-fg flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] transition-colors hover:text-accent"
+            aria-label={t.nav.toggleTheme}
+            title={t.nav.toggleTheme}
+            className="flex size-8 items-center justify-center rounded-lg border border-line bg-surface text-foreground transition-colors hover:bg-muted"
           >
             {theme === 'dark' ? (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
-                />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                className="size-4"
+              >
                 <circle cx="12" cy="12" r="4" />
                 <path
                   strokeLinecap="round"
                   d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
                 />
               </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                className="size-4"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+                />
+              </svg>
             )}
           </button>
         </div>
       </div>
-    </nav>
+    </header>
   )
 }
 

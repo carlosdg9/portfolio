@@ -27,8 +27,8 @@
 | `frontend/src/App.tsx` | Composición de rutas públicas y sección principal | `App.tsx` |
 | `frontend/src/sections/` | Secciones de la landing (`Hero`, `About`, `Projects`, `Contact`) | `Projects.tsx` |
 | `frontend/src/admin/` | Panel de administración (`AdminApp`, `AdminLogin`, `AdminDashboard`, `ProjectForm`) | `AdminApp.tsx` |
-| `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | — |
-| `frontend/src/lib/` | Cliente HTTP (`api.ts`), estado/token de autenticación (`auth.ts`) y tema (`theme.tsx`) | `api.ts`, `auth.ts` |
+| `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `Panel`, `Footer`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | — |
+| `frontend/src/lib/` | Cliente HTTP (`api.ts`), auth (`auth.ts`), tema (`theme.tsx`, `theme-context.ts`) e i18n (`i18n.tsx`, `language.ts`) | `api.ts`, `auth.ts` |
 
 ## Raíz y Despliegue
 

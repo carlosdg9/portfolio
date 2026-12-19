@@ -1,55 +1,102 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-accent: #a855f7;
-  --color-accent-foreground: #f5f3ff;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-surface: var(--surface);
+  --color-link: var(--link);
+  --color-success: var(--success);
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --card: oklch(1 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --line: color-mix(in oklab, var(--border) 75%, var(--background));
+  --accent: oklch(0.141 0.005 285.823);
+  --accent-muted: oklch(0.967 0.001 286.375 / 0.65);
+  --accent-foreground: oklch(0.985 0 0);
+  --surface: oklch(0.978 0.001 286.375);
+  --link: oklch(0.488 0.243 264.376);
+  --success: oklch(0.627 0.194 149.214);
+
+  /* Preserved tokens for /admin */
   --color-surface: #f6f5fa;
   --color-surface-raised: #ffffff;
   --color-fg: #18181b;
   --color-fg-muted: #52525b;
   --color-glass-bg: rgba(10, 10, 15, 0.04);
   --color-glass-border: rgba(10, 10, 15, 0.1);
-  --color-nav-bg: rgba(255, 255, 255, 0.6);
   --blob-opacity: 0.28;
 }
 
 .dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --card: oklch(0.21 0.006 285.885);
+  --border: oklch(0.274 0.006 286.033);
+  --line: color-mix(in oklab, var(--border) 80%, var(--background));
+  --accent: oklch(0.985 0 0);
+  --accent-muted: oklch(0.274 0.006 286.033 / 0.35);
+  --accent-foreground: oklch(0.141 0.005 285.823);
+  --surface: oklch(0.19 0.005 285.85);
+  --link: oklch(0.623 0.214 259.815);
+  --success: oklch(0.723 0.219 149.579);
+
+  /* Preserved tokens for /admin */
   --color-surface: #0a0a0f;
   --color-surface-raised: #13131a;
   --color-fg: #e5e5ea;
   --color-fg-muted: #a1a1aa;
   --color-glass-bg: rgba(255, 255, 255, 0.05);
   --color-glass-border: rgba(255, 255, 255, 0.1);
-  --color-nav-bg: rgba(0, 0, 0, 0.3);
   --blob-opacity: 0.55;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  background-color: var(--color-surface);
-  color: var(--color-fg);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Preserved /admin styles */
 @layer components {
   .glass-panel {
     border-radius: 1.5rem;
     border: 1px solid var(--color-glass-border);
     background-color: var(--color-glass-bg);
     backdrop-filter: blur(24px);
-  }
-
-  .glass-nav {
-    border-bottom: 1px solid var(--color-glass-border);
-    background-color: var(--color-nav-bg);
-    backdrop-filter: blur(40px);
   }
 
   .text-fg {
@@ -74,8 +121,7 @@ body {
   left: -10%;
   width: 50vw;
   height: 50vw;
-  background: var(--color-accent);
-  animation: drift-1 26s ease-in-out infinite;
+  background: #a855f7;
 }
 
 .mesh-blob-2 {
@@ -84,7 +130,6 @@ body {
   width: 45vw;
   height: 45vw;
   background: #38bdf8;
-  animation: drift-2 30s ease-in-out infinite;
 }
 
 .mesh-blob-3 {
@@ -93,26 +138,4 @@ body {
   width: 34vw;
   height: 34vw;
   background: #f472b6;
-  animation: drift-3 34s ease-in-out infinite;
-}
-
-@keyframes drift-1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(8vw, 6vh) scale(1.1); }
-}
-
-@keyframes drift-2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-6vw, -8vh) scale(1.05); }
-}
-
-@keyframes drift-3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-5vw, 5vh) scale(0.95); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mesh-blob {
-    animation: none !important;
-  }
 }

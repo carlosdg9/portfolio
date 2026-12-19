@@ -1,22 +1,22 @@
-import RevealOnScroll from '../components/RevealOnScroll'
-import GlassPanel from '../components/GlassPanel'
+import { useLanguage } from '../lib/language'
+import { Panel, PanelContent, PanelHeader, PanelTitle } from '../components/Panel'
 
 function About() {
+  const { t } = useLanguage()
+
   return (
-    <section id="sobre-mi" className="mx-auto max-w-4xl px-6 py-24">
-      <RevealOnScroll>
-        <GlassPanel className="px-8 py-10">
-          <h2 className="text-fg text-2xl font-semibold">Sobre mi</h2>
-          <p className="text-fg-muted mt-4">
-            Desarrollador de software en formacion, construyendo productos reales y
-            comercializables (como VeriFactu, un sistema de facturacion electronica)
-            mientras profundiza en infraestructura: Docker, despliegue en servidores
-            propios y arquitecturas backend completas. Le interesa entender el ciclo
-            completo de un producto, desde el codigo hasta como llega a produccion.
+    <Panel id="sobre-mi">
+      <PanelHeader>
+        <PanelTitle>{t.about.title}</PanelTitle>
+      </PanelHeader>
+      <PanelContent className="space-y-4">
+        {t.about.paragraphs.map((paragraph, index) => (
+          <p key={index} className="text-[0.9375rem] leading-relaxed text-muted-foreground">
+            {paragraph}
           </p>
-        </GlassPanel>
-      </RevealOnScroll>
-    </section>
+        ))}
+      </PanelContent>
+    </Panel>
   )
 }
 
