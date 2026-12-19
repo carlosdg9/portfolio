@@ -1,0 +1,32 @@
+# Arquitectura — portfolio
+
+## Resumen
+
+Aplicación web fullstack desacoplada en dos despliegues independientes:
+
+- **Frontend (`carlosdiaz.pro`):** SPA en React 19 + Vite servida por Vercel con HTTPS automático.
+- **Backend (`api.carlosdiaz.pro`):** API REST en FastAPI dentro de Docker en AWS EC2, expuesta únicamente a través de Nginx (reverse proxy + TLS con Certbot) y conectada a MySQL 8.4 en red interna Docker y a AWS S3 para almacenamiento de imágenes.
+
+Para el detalle completo de red (DNS en Porkbun, TLS, CORS y Nginx), ver [flujo-comunicaciones.md](./flujo-comunicaciones.md).
+
+## Componentes Principales
+
+- `frontend/`: Interfaz pública del portfolio y panel `/admin` para CRUD de proyectos e imágenes. Consume la API mediante `fetch` + TanStack React Query.
+- `backend/`: API FastAPI con autenticación JWT de administrador único, rate limiting en login (`slowapi`), ORM SQLAlchemy 2.0 + Alembic y subida de imágenes a AWS S3 (`boto3`).
+- `db` (MySQL 8.4): Persistencia relacional de `Project` y `ProjectImage`, accesible solo en la red privada de Docker.
+- `S3`: Almacenamiento de objetos para imágenes de proyectos (`projects/{project_id}/{uuid}.{ext}`).
+
+## Flujo de Datos
+
+```mermaid
+flowchart LR
+  User["Navegador"] -->|HTTPS| Vercel["Vercel (React SPA)"]
+  User -->|HTTPS api.carlosdiaz.pro| Nginx["EC2 Nginx :443"]
+  Nginx -->|HTTP localhost:8000| API["FastAPI (Docker)"]
+  API --> MySQL["MySQL 8.4 (Docker)"]
+  API -->|boto3| S3["AWS S3 (Imágenes)"]
+```
+
+## Decisiones (ADRs)
+
+Ver [adr/](./adr/).
