@@ -1,20 +1,20 @@
 # Portfolio (`carlosdiaz.pro`)
 
-Portfolio web fullstack con panel de administración para gestionar proyectos y galería de imágenes en S3.
+Fullstack web portfolio with an admin panel to manage projects and an S3 image gallery.
 
-- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS (desplegado en Vercel en `carlosdiaz.pro`).
-- **Backend:** FastAPI + SQLAlchemy + Alembic + MySQL 8.4 + AWS S3 (desplegado en Docker sobre AWS EC2 detrás de Nginx en `api.carlosdiaz.pro`).
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS (deployed on Vercel at `carlosdiaz.pro`).
+- **Backend:** FastAPI + SQLAlchemy + Alembic + MySQL 8.4 + AWS S3 (deployed with Docker on AWS EC2 behind Nginx at `api.carlosdiaz.pro`).
 
-## Documentación (Docs-First)
+## Documentation (Docs-First)
 
-- [Mapa de Contexto](./docs/context-map.md)
-- [Arquitectura](./docs/architecture.md)
-- [Contratos de API](./docs/api-contract.md)
-- [Seguridad y Cumplimiento](./docs/security-and-compliance.md)
-- [Flujo de Comunicaciones (DNS, TLS, Nginx, CORS)](./docs/flujo-comunicaciones.md)
-- [Decisiones (ADRs)](./docs/adr/)
+- [Context Map](./docs/context-map.md)
+- [Architecture](./docs/architecture.md)
+- [API Contracts](./docs/api-contract.md)
+- [Security and Compliance](./docs/security-and-compliance.md)
+- [Communication Flow (DNS, TLS, Nginx, CORS)](./docs/flujo-comunicaciones.md)
+- [Decisions (ADRs)](./docs/adr/)
 
-## Arranque Rápido Local
+## Local Quick Start
 
 ```bash
 # 1. Backend + MySQL
