@@ -4,7 +4,7 @@ Antes de explorar código fuente, consulta [docs/context-map.md](./docs/context-
 
 ## Stack
 
-- **Backend (`backend/`):** Python 3.12+ (`uv`), FastAPI, SQLAlchemy 2.0, Alembic, Pydantic Settings, `python-jose` (JWT), `bcrypt`, `slowapi` (rate limiting), `boto3` (AWS S3).
+- **Backend (`backend/`):** Python 3.12+ (`uv`), FastAPI, SQLAlchemy 2.0, Alembic, Pydantic Settings, `PyJWT` (JWT), `bcrypt`, `slowapi` (rate limiting), `boto3` (AWS S3).
 - **Frontend (`frontend/`):** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 8, TanStack React Query, Framer Motion.
 - **Base de datos / Infra:** MySQL 8.4 (Docker), Nginx + Certbot en AWS EC2 (`api.carlosdiaz.pro`), AWS S3 (imágenes de proyectos), Vercel (`carlosdiaz.pro`).
 

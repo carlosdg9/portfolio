@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
+import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
 
 from app.core.config import settings
 
@@ -27,7 +27,7 @@ def get_current_admin(token: str = Depends(oauth2_scheme)) -> str:
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
         username = payload.get("sub")
-    except JWTError:
+    except jwt.PyJWTError:
         raise credentials_error
 
     if username != settings.admin_username:

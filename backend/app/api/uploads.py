@@ -13,7 +13,12 @@ from app.schemas.project import ProjectImageOut
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
-ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+CONTENT_TYPE_EXTENSIONS = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+}
+ALLOWED_CONTENT_TYPES = set(CONTENT_TYPE_EXTENSIONS)
 MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
 
@@ -35,7 +40,7 @@ def upload_project_image(
     if len(content) > MAX_FILE_SIZE_BYTES:
         raise HTTPException(status_code=400, detail="La imagen supera el tamano maximo permitido")
 
-    extension = file.filename.rsplit(".", 1)[-1] if file.filename and "." in file.filename else "jpg"
+    extension = CONTENT_TYPE_EXTENSIONS[file.content_type]
     s3_key = f"projects/{project_id}/{uuid.uuid4()}.{extension}"
 
     s3_client = get_s3_client()
