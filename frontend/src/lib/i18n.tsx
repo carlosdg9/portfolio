@@ -16,14 +16,14 @@ const dictionary: Record<Language, Translations> = {
     hero: {
       badge: 'Disponible',
       taglines: [
-        'Desarrollador de software construyendo productos reales.',
-        'Backend, infraestructura y arquitecturas completas.',
-        'Del código en local hasta producción.',
+        'Desarrollador de software construyendo en la nube.',
+        'Desarrollo moderno apoyado en agentes de IA.',
+        'Del concepto a producción, documentando el camino.',
       ],
       roleLabel: 'Rol',
-      roleValue: 'Desarrollador de software',
+      roleValue: 'Software Developer',
       stackLabel: 'Enfoque',
-      stackValue: 'FastAPI · React · Docker · AWS',
+      stackValue: 'Cloud · AI Agents · Full-Stack',
       locationLabel: 'Ubicación',
       locationValue: 'España',
       emailLabel: 'Correo',
@@ -33,8 +33,8 @@ const dictionary: Record<Language, Translations> = {
     about: {
       title: 'Sobre mí',
       paragraphs: [
-        'Soy desarrollador de software enfocado en construir productos reales y comercializables, como sistemas de facturación electrónica (VeriFactu), cuidando tanto la lógica de negocio como la experiencia de uso.',
-        'Profundizo de forma continua en infraestructura y operaciones: contenerización con Docker, despliegue en servidores propios con Nginx y TLS, bases de datos relacionales y arquitecturas backend completas. Me interesa entender y dominar el ciclo íntegro de un producto, desde el código hasta producción.',
+        'Soy desarrollador de software enfocado en crear productos digitales útiles, limpios y bien pensados, combinando desarrollo moderno, infraestructura en la nube e integración con agentes de IA.',
+        'Este portfolio reúne los proyectos que voy construyendo y mi espacio de aprendizaje abierto, donde comparto lo que exploro y aprendo por el camino.',
       ],
     },
     projects: {
@@ -85,14 +85,14 @@ const dictionary: Record<Language, Translations> = {
     hero: {
       badge: 'Available',
       taglines: [
-        'Software developer building real-world products.',
-        'Backend, infrastructure & end-to-end architecture.',
-        'From local code all the way to production.',
+        'Software developer building in the cloud.',
+        'Modern development powered by AI agents.',
+        'From concept to production, documenting the journey.',
       ],
       roleLabel: 'Role',
       roleValue: 'Software Developer',
       stackLabel: 'Focus',
-      stackValue: 'FastAPI · React · Docker · AWS',
+      stackValue: 'Cloud · AI Agents · Full-Stack',
       locationLabel: 'Location',
       locationValue: 'Spain',
       emailLabel: 'Email',
@@ -102,8 +102,8 @@ const dictionary: Record<Language, Translations> = {
     about: {
       title: 'About',
       paragraphs: [
-        'I am a software developer focused on building real, production-ready products — such as electronic invoicing systems (VeriFactu) — paying close attention to both clean business logic and user experience.',
-        'I continuously dive deeper into infrastructure and operations: Docker containerization, self-managed deployments with Nginx and TLS, relational databases, and full backend architectures. I care about understanding the complete product lifecycle, from code to production.',
+        'I am a software developer focused on building clean, practical digital products — combining modern web development, cloud infrastructure, and AI agents.',
+        'This portfolio brings together the projects I am building alongside my open learning hub, where I document and share what I explore along the way.',
       ],
     },
     projects: {
