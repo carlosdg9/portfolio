@@ -8,7 +8,7 @@ function Contact() {
     {
       title: t.contact.emailTitle,
       subtitle: t.contact.emailSubtitle,
-      href: 'mailto:carlosdg9@icloud.com',
+      href: 'mailto:carlosdg.dev@outlook.com',
       external: false,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">

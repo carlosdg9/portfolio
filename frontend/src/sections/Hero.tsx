@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from '../lib/language'
 import { Panel } from '../components/Panel'
 
-const EMAIL = 'carlosdg9@icloud.com'
+const EMAIL = 'carlosdg.dev@outlook.com'
 
 function Hero() {
   const { lang, t } = useLanguage()
