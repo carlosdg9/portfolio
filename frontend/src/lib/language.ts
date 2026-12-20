@@ -7,6 +7,8 @@ export interface Translations {
     about: string
     projects: string
     contact: string
+    learn: string
+    learnAria: string
     toggleTheme: string
     toggleLanguage: string
     homeAria: string
@@ -36,6 +38,8 @@ export interface Translations {
     present: string
     expandAria: string
     noDescription: string
+    visitLive: string
+    viewRepo: string
     statusLabels: Record<string, string>
   }
   contact: {

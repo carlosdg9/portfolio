@@ -28,7 +28,7 @@
 | `frontend/src/sections/` | Secciones de la landing (`Hero`, `About`, `Projects`, `Contact`) | `Projects.tsx` |
 | `frontend/src/admin/` | Panel de administración (`AdminApp`, `AdminLogin`, `AdminDashboard`, `ProjectForm`) | `AdminApp.tsx` |
 | `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `Panel`, `Footer`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | — |
-| `frontend/src/lib/` | Cliente HTTP (`api.ts`), auth (`auth.ts`), tema (`theme.tsx`, `theme-context.ts`) e i18n (`i18n.tsx`, `language.ts`) | `api.ts`, `auth.ts` |
+| `frontend/src/lib/` | Cliente HTTP (`api.ts`), auth (`auth.ts`), proyectos destacados (`projects.ts`), tema (`theme.tsx`, `theme-context.ts`) e i18n (`i18n.tsx`, `language.ts`) | `api.ts`, `auth.ts` |
 
 ## Raíz y Despliegue
 

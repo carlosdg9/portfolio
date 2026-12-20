@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
-import { fetchProjects, type Project } from '../lib/api'
+import { fetchProjects } from '../lib/api'
 import { useLanguage } from '../lib/language'
+import { getFeaturedProjects, mapApiProject, type DisplayProject } from '../lib/projects'
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '../components/Panel'
 
-function formatPeriod(project: Project, presentLabel: string): string | null {
+function formatPeriod(project: DisplayProject, presentLabel: string): string | null {
   if (!project.start_date && !project.end_date) return null
   const start = project.start_date ? project.start_date.slice(0, 7) : ''
   const end = project.end_date ? project.end_date.slice(0, 7) : presentLabel
@@ -19,7 +20,7 @@ function ProjectRow({
   isOpen,
   onToggle,
 }: {
-  project: Project
+  project: DisplayProject
   isOpen: boolean
   onToggle: () => void
 }) {
@@ -29,13 +30,7 @@ function ProjectRow({
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-label={`${t.projects.expandAria}: ${project.title}`}
-        className="flex w-full items-center text-left transition-colors hover:bg-accent-muted"
-      >
+      <div className="relative flex items-center transition-colors hover:bg-accent-muted">
         <div className="mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted-foreground">
           <svg
             viewBox="0 0 24 24"
@@ -43,6 +38,7 @@ function ProjectRow({
             stroke="currentColor"
             strokeWidth="1.75"
             className="size-4.5"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -53,8 +49,15 @@ function ProjectRow({
           </svg>
         </div>
 
-        <div className="flex flex-1 items-center gap-3 border-l border-dashed border-line px-4 py-3.5">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-1 items-center gap-2 border-l border-dashed border-line px-4 py-3.5">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+            aria-label={`${t.projects.expandAria}: ${project.title}`}
+            className="min-w-0 flex-1 text-left"
+          >
+            <span className="absolute inset-0" aria-hidden="true" />
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-medium leading-snug text-foreground">{project.title}</h3>
               {statusLabel && (
@@ -73,7 +76,29 @@ function ProjectRow({
                 </p>
               )
             )}
-          </div>
+          </button>
+
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${t.projects.visitLive}: ${project.title}`}
+              title={t.projects.visitLive}
+              className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                className="size-4"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          )}
 
           <svg
             viewBox="0 0 24 24"
@@ -88,7 +113,7 @@ function ProjectRow({
             <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
           </svg>
         </div>
-      </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {isOpen && (
@@ -103,6 +128,51 @@ function ProjectRow({
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {project.description || t.projects.noDescription}
               </p>
+
+              {(project.liveUrl || project.repoUrl) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                    >
+                      <span>{t.projects.visitLive}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        className="size-3.5 text-muted-foreground"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
+                      </svg>
+                    </a>
+                  )}
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <span>{t.projects.viewRepo}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        className="size-3.5"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              )}
 
               {project.stack.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5">
@@ -125,14 +195,18 @@ function ProjectRow({
 }
 
 function Projects() {
-  const { t } = useLanguage()
-  const { data: projects, isLoading, isError } = useQuery({
+  const { lang, t } = useLanguage()
+  const { data: apiProjects, isLoading, isError } = useQuery({
     queryKey: ['projects'],
     queryFn: fetchProjects,
   })
-  const [openIds, setOpenIds] = useState<Record<number, boolean>>({})
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({})
 
-  function toggleProject(id: number, defaultOpen: boolean) {
+  const featuredProjects = getFeaturedProjects(lang)
+  const remoteProjects = (apiProjects ?? []).map(mapApiProject)
+  const allProjects = [...featuredProjects, ...remoteProjects]
+
+  function toggleProject(id: string, defaultOpen: boolean) {
     setOpenIds((prev) => {
       const current = prev[id] ?? defaultOpen
       return { ...prev, [id]: !current }
@@ -142,30 +216,12 @@ function Projects() {
   return (
     <Panel id="proyectos">
       <PanelHeader>
-        <PanelTitle sup={projects?.length}>{t.projects.title}</PanelTitle>
+        <PanelTitle sup={allProjects.length}>{t.projects.title}</PanelTitle>
       </PanelHeader>
 
-      {isLoading && (
-        <PanelContent>
-          <p className="font-mono text-xs text-muted-foreground">{t.projects.loading}</p>
-        </PanelContent>
-      )}
-
-      {isError && (
-        <PanelContent>
-          <p className="font-mono text-xs text-muted-foreground">{t.projects.error}</p>
-        </PanelContent>
-      )}
-
-      {projects && projects.length === 0 && (
-        <PanelContent>
-          <p className="font-mono text-xs text-muted-foreground">{t.projects.empty}</p>
-        </PanelContent>
-      )}
-
-      {projects && projects.length > 0 && (
+      {allProjects.length > 0 ? (
         <div className="divide-y divide-line">
-          {projects.map((project, index) => {
+          {allProjects.map((project, index) => {
             const defaultOpen = index === 0
             const isOpen = openIds[project.id] ?? defaultOpen
             return (
@@ -178,6 +234,14 @@ function Projects() {
             )
           })}
         </div>
+      ) : (
+        <PanelContent>
+          {isLoading && <p className="font-mono text-xs text-muted-foreground">{t.projects.loading}</p>}
+          {isError && <p className="font-mono text-xs text-muted-foreground">{t.projects.error}</p>}
+          {!isLoading && !isError && (
+            <p className="font-mono text-xs text-muted-foreground">{t.projects.empty}</p>
+          )}
+        </PanelContent>
       )}
     </Panel>
   )

@@ -40,6 +40,27 @@ function NavBar() {
                   </a>
                 </li>
               ))}
+              <li className="hidden sm:list-item">
+                <a
+                  href="https://learn.carlosdiaz.pro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.nav.learnAria}
+                  className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+                >
+                  <span>{t.nav.learn}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    className="size-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </a>
+              </li>
             </ul>
           </nav>
 
