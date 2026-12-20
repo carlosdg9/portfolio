@@ -21,7 +21,7 @@ interface FeaturedProjectEntry {
   status: string
   start_date: string | null
   end_date: string | null
-  liveUrl: string
+  liveUrl: Record<Language, string>
   repoUrl: string
 }
 
@@ -37,7 +37,10 @@ const FEATURED_PROJECTS: FeaturedProjectEntry[] = [
     status: 'active',
     start_date: '2026-12',
     end_date: null,
-    liveUrl: 'https://learn.carlosdiaz.pro',
+    liveUrl: {
+      es: 'https://learn.carlosdiaz.pro/',
+      en: 'https://learn.carlosdiaz.pro/en/',
+    },
     repoUrl: 'https://github.com/carlosdg9/learn',
   },
 ]
@@ -51,7 +54,7 @@ export function getFeaturedProjects(lang: Language): DisplayProject[] {
     status: project.status,
     start_date: project.start_date,
     end_date: project.end_date,
-    liveUrl: project.liveUrl,
+    liveUrl: project.liveUrl[lang],
     repoUrl: project.repoUrl,
   }))
 }

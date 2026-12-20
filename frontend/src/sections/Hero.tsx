@@ -6,9 +6,10 @@ import { Panel } from '../components/Panel'
 const EMAIL = 'carlosdg9@icloud.com'
 
 function Hero() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [taglineIndex, setTaglineIndex] = useState(0)
   const [copied, setCopied] = useState(false)
+  const learnHref = lang === 'en' ? 'https://learn.carlosdiaz.pro/en/' : 'https://learn.carlosdiaz.pro/'
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -30,7 +31,27 @@ function Hero() {
   return (
     <Panel id="hero">
       <div className="flex items-center justify-between border-b border-line bg-surface/70 px-5 py-2.5">
-        <span className="font-mono text-xs text-muted-foreground">carlosdiaz.pro</span>
+        <div className="flex items-center gap-1.5 font-mono text-xs">
+          <span className="font-medium text-foreground">carlosdiaz.pro</span>
+          <span className="text-muted-foreground/60" aria-hidden="true">/</span>
+          <a
+            href={learnHref}
+            aria-label={t.nav.learnAria}
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <span>learn</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              className="size-3"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
           <span className="relative flex size-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />

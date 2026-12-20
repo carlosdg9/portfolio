@@ -27,26 +27,45 @@ function ProjectRow({
   const { t } = useLanguage()
   const period = formatPeriod(project, t.projects.present)
   const statusLabel = t.projects.statusLabels[project.status] ?? project.status
+  const isDocsProject = project.id === 'featured-cd-learn'
+  const isEcosystemUrl = Boolean(project.liveUrl?.includes('carlosdiaz.pro'))
 
   return (
     <div>
       <div className="relative flex items-center transition-colors hover:bg-accent-muted">
         <div className="mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted-foreground">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            className="size-4.5"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
-            />
-            <path strokeLinecap="round" strokeLinejoin="round" d="m3.3 7 8.7 5 8.7-5M12 22V12" />
-          </svg>
+          {isDocsProject ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              className="size-4.5"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+              />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              className="size-4.5"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+            </svg>
+          )}
         </div>
 
         <div className="flex flex-1 items-center gap-2 border-l border-dashed border-line px-4 py-3.5">
@@ -81,8 +100,8 @@ function ProjectRow({
           {project.liveUrl && (
             <a
               href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={isEcosystemUrl ? undefined : '_blank'}
+              rel={isEcosystemUrl ? undefined : 'noopener noreferrer'}
               aria-label={`${t.projects.visitLive}: ${project.title}`}
               title={t.projects.visitLive}
               className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
@@ -134,8 +153,8 @@ function ProjectRow({
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={isEcosystemUrl ? undefined : '_blank'}
+                      rel={isEcosystemUrl ? undefined : 'noopener noreferrer'}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
                     >
                       <span>{t.projects.visitLive}</span>

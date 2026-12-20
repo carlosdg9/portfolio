@@ -4,6 +4,7 @@ import { useTheme } from '../lib/theme-context'
 function NavBar() {
   const { theme, toggleTheme } = useTheme()
   const { lang, setLang, t } = useLanguage()
+  const learnHref = lang === 'en' ? 'https://learn.carlosdiaz.pro/en/' : 'https://learn.carlosdiaz.pro/'
 
   const sections = [
     { id: 'sobre-mi', label: t.nav.about },
@@ -42,9 +43,7 @@ function NavBar() {
               ))}
               <li className="hidden sm:list-item">
                 <a
-                  href="https://learn.carlosdiaz.pro"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={learnHref}
                   aria-label={t.nav.learnAria}
                   className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
                 >

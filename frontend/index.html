@@ -14,7 +14,9 @@
     <script>
       ;(function () {
         try {
-          var t = localStorage.getItem('theme')
+          var m = document.cookie.match(/(?:^|; )cd_theme=([^;]*)/)
+          var ct = m ? decodeURIComponent(m[1]) : null
+          var t = ct === 'light' || ct === 'dark' ? ct : localStorage.getItem('theme')
           var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
         } catch (e) {}

@@ -142,7 +142,31 @@ const dictionary: Record<Language, Translations> = {
   },
 }
 
+function readLangCookie(): Language | null {
+  const match = document.cookie.match(/(?:^|; )cd_lang=([^;]*)/)
+  const value = match ? decodeURIComponent(match[1]) : null
+  return value === 'es' || value === 'en' ? value : null
+}
+
+function writeLangCookie(lang: Language) {
+  const host = window.location.hostname
+  const domainAttr =
+    host === 'carlosdiaz.pro' || host.endsWith('.carlosdiaz.pro')
+      ? '; Domain=.carlosdiaz.pro'
+      : ''
+  document.cookie = `cd_lang=${lang}${domainAttr}; Path=/; Max-Age=31536000; SameSite=Lax`
+}
+
 function getInitialLanguage(): Language {
+  const params = new URLSearchParams(window.location.search)
+  const urlLang = params.get('lang')
+  if (urlLang === 'es' || urlLang === 'en') {
+    localStorage.setItem('lang', urlLang)
+    writeLangCookie(urlLang)
+    return urlLang
+  }
+  const cookieLang = readLangCookie()
+  if (cookieLang) return cookieLang
   const stored = localStorage.getItem('lang')
   if (stored === 'es' || stored === 'en') return stored
   return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
@@ -153,10 +177,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    writeLangCookie(lang)
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('lang')) {
+      url.searchParams.delete('lang')
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+    }
   }, [lang])
 
   function setLang(next: Language) {
     localStorage.setItem('lang', next)
+    writeLangCookie(next)
     setLangState(next)
   }
 
