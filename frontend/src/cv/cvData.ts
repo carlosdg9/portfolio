@@ -103,11 +103,8 @@ export interface CvInteractiveContent {
   copiedEmail: string
   stats: CvStatWidget[]
   hints: {
-    pressExperience: string
-    tapModule: string
     openDossier: string
     closeSheet: string
-    tapNode: string
     earlierToggle: string
   }
   sections: {
@@ -172,11 +169,8 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       { icon: 'shield', accent: 'emerald', value: 'SecOps', label: '250 h Nebrija · CyberOps' },
     ],
     hints: {
-      pressExperience: 'Toca o mantén pulsado para abrir el dossier',
-      tapModule: 'Toca un bloque para explorar',
       openDossier: 'Ver detalle',
       closeSheet: 'Cerrar',
-      tapNode: 'Toca cada fase del pipeline',
       earlierToggle: 'Trayectoria previa (2018 — 2021)',
     },
     sections: {
@@ -439,6 +433,13 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       },
     ],
     academic: [
+      {
+        title: 'Grado en Ingeniería Informática',
+        org: 'Universitat Oberta de Catalunya (UOC)',
+        period: '10/2026',
+        meta: 'En curso',
+        active: true,
+      },
       { title: 'T.S. Desarrollo de Aplicaciones Multiplataforma (DAM)', org: 'Universae · Valladolid', period: '2026' },
       { title: 'Ingeniería Industrial', org: 'Universidad Privada del Norte · Perú', period: '2014–2018' },
     ],
@@ -473,11 +474,8 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       { icon: 'shield', accent: 'emerald', value: 'SecOps', label: '250h Cert · CyberOps' },
     ],
     hints: {
-      pressExperience: 'Tap or press & hold to open full dossier',
-      tapModule: 'Tap a block to explore',
       openDossier: 'Full details',
       closeSheet: 'Close',
-      tapNode: 'Tap each pipeline stage',
       earlierToggle: 'Earlier experience (2018 — 2021)',
     },
     sections: {
@@ -740,6 +738,13 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       },
     ],
     academic: [
+      {
+        title: 'B.Sc. in Computer Engineering',
+        org: 'Universitat Oberta de Catalunya (UOC)',
+        period: '10/2026',
+        meta: 'In progress',
+        active: true,
+      },
       { title: 'Higher Technical Degree in Multiplatform App Dev (DAM)', org: 'Universae · Valladolid', period: '2026' },
       { title: 'Industrial Engineering', org: 'Universidad Privada del Norte · Peru', period: '2014–2018' },
     ],

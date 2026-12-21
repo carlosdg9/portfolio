@@ -302,16 +302,11 @@ function CvPage() {
           transition={{ duration: 0.28, delay: 0.05 }}
         >
           <Panel>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <CvIcon name="briefcase" className="size-4 text-muted-foreground" />
-                <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                  {cv.sections.experience}
-                </h2>
-              </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {cv.hints.pressExperience}
-              </span>
+            <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
+              <CvIcon name="briefcase" className="size-4 text-muted-foreground" />
+              <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {cv.sections.experience}
+              </h2>
             </div>
 
             <div className="space-y-4 p-5">
@@ -365,7 +360,6 @@ function CvPage() {
 
               {/* 4 Interactive Focus Modules */}
               <div>
-                <p className="mb-2 font-mono text-[11px] text-muted-foreground">{cv.hints.tapModule}</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {cv.digitel.modules.map((mod) => {
                     const isActive = mod.id === activeModule.id
@@ -484,14 +478,11 @@ function CvPage() {
           transition={{ duration: 0.28, delay: 0.1 }}
         >
           <Panel>
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <CvIcon name="layers" className="size-4 text-muted-foreground" />
-                <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                  {cv.sections.projects}
-                </h2>
-              </div>
-              <span className="font-mono text-[11px] text-muted-foreground">{cv.hints.tapNode}</span>
+            <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
+              <CvIcon name="layers" className="size-4 text-muted-foreground" />
+              <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {cv.sections.projects}
+              </h2>
             </div>
 
             <div className="divide-y divide-line">
@@ -761,9 +752,17 @@ function CvPage() {
                     className="rounded-xl border border-line bg-surface/45 px-3.5 py-2.5"
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-xs font-medium text-foreground sm:text-sm">{edu.title}</p>
+                      <div className="flex min-w-0 items-center gap-2">
+                        {edu.active && (
+                          <span className="relative flex size-1.5 shrink-0">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
+                            <span className="relative inline-flex size-1.5 rounded-full bg-success" />
+                          </span>
+                        )}
+                        <p className="text-xs font-medium text-foreground sm:text-sm">{edu.title}</p>
+                      </div>
                       <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {edu.period}
+                        {edu.meta ? `${edu.meta} · ${edu.period}` : edu.period}
                       </span>
                     </div>
                     <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{edu.org}</p>

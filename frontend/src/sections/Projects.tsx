@@ -30,10 +30,23 @@ function ProjectRow({
   const isDocsProject = project.id === 'featured-cd-learn'
   const isEcosystemUrl = Boolean(project.liveUrl?.includes('carlosdiaz.pro'))
 
+  const statusDotClass =
+    project.status === 'active' || project.status === 'completado' || project.status === 'completed'
+      ? 'bg-success'
+      : project.status === 'en_desarrollo'
+        ? 'bg-amber-500 dark:bg-amber-400'
+        : 'bg-muted-foreground/50'
+
   return (
     <div>
       <div className="relative flex items-center transition-colors hover:bg-accent-muted">
-        <div className="mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted-foreground">
+        <div
+          className={`mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface ${
+            isDocsProject
+              ? 'text-amber-500 dark:text-amber-400'
+              : 'text-sky-500 dark:text-sky-400'
+          }`}
+        >
           {isDocsProject ? (
             <svg
               viewBox="0 0 24 24"
@@ -80,7 +93,8 @@ function ProjectRow({
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-medium leading-snug text-foreground">{project.title}</h3>
               {statusLabel && (
-                <span className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  <span className={`size-1.5 rounded-full ${statusDotClass}`} aria-hidden="true" />
                   {statusLabel}
                 </span>
               )}
