@@ -11,10 +11,10 @@ Para el detalle completo de red (DNS en Porkbun, TLS, CORS y Nginx), ver [flujo-
 
 ## Componentes Principales
 
-- `frontend/`: Interfaz pública del portfolio y panel `/admin` para CRUD de proyectos e imágenes. Consume la API mediante `fetch` + TanStack React Query.
-- `backend/`: API FastAPI con autenticación JWT de administrador único, rate limiting en login (`slowapi`), ORM SQLAlchemy 2.0 + Alembic y subida de imágenes a AWS S3 (`boto3`).
+- `frontend/`: Interfaz pública del portfolio (`/`), currículum técnico interactivo bilingüe con exportación PDF A4 (`/cv`) y panel `/admin` para CRUD de proyectos e imágenes. Consume la API mediante `fetch` + TanStack React Query.
+- `backend/`: API FastAPI con autenticación JWT de administrador único, verificación efímera OAuth2/OIDC con LinkedIn para desbloqueo de datos directos del CV (sin cookies ni almacenamiento de PII), rate limiting (`slowapi`), ORM SQLAlchemy 2.0 + Alembic y subida/presigned URLs en AWS S3 (`boto3`).
 - `db` (MySQL 8.4): Persistencia relacional de `Project` y `ProjectImage`, accesible solo en la red privada de Docker.
-- `S3`: Almacenamiento de objetos para imágenes de proyectos (`projects/{project_id}/{uuid}.{ext}`).
+- `S3`: Almacenamiento de objetos para imágenes de proyectos (`projects/{project_id}/{uuid}.{ext}`) y distribución opcional del PDF privado del CV mediante URLs pre-firmadas de corta duración.
 
 ## Flujo de Datos
 

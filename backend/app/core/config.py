@@ -18,5 +18,13 @@ class Settings(BaseSettings):
     admin_username: str
     admin_password_hash: str
 
+    linkedin_client_id: str = ""
+    linkedin_client_secret: str = ""
+    linkedin_redirect_uri: str = ""
+
+    cv_direct_email: str = ""
+    cv_direct_phone: str = ""
+    cv_pdf_s3_key: str = ""
+
 
 settings = Settings()

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.auth import limiter
 from app.api.auth import router as auth_router
+from app.api.cv import router as cv_router
 from app.api.projects import router as projects_router
 from app.api.uploads import router as uploads_router
 from app.core.config import settings
@@ -16,6 +17,7 @@ app = FastAPI(title="Portfolio API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.include_router(auth_router)
+app.include_router(cv_router)
 app.include_router(projects_router)
 app.include_router(uploads_router)
 

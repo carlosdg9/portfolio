@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useLanguage } from '../lib/language'
 import { useTheme } from '../lib/theme-context'
 
@@ -30,7 +31,7 @@ function NavBar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <nav aria-label="Primary">
-            <ul className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground sm:gap-5 sm:text-sm">
+            <ul className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground sm:gap-4 sm:text-sm">
               {sections.map((section) => (
                 <li key={section.id}>
                   <a
@@ -41,6 +42,15 @@ function NavBar() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/cv"
+                  aria-label={t.nav.cvAria}
+                  className="inline-flex min-h-10 items-center px-0.5 font-mono text-xs transition-colors hover:text-foreground sm:min-h-0"
+                >
+                  {t.nav.cv}
+                </Link>
+              </li>
               <li className="hidden sm:list-item">
                 <a
                   href={learnHref}

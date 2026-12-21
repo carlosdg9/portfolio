@@ -20,6 +20,9 @@ Contratos compartidos entre `backend/` (FastAPI) y `frontend/` (React).
 | `DELETE` | `/projects/{project_id}` | Admin JWT | Elimina un proyecto | `204 No Content` · `404` |
 | `POST` | `/projects/{project_id}/images` | Admin JWT | Sube una imagen (`multipart/form-data`, campo `file`; JPEG/PNG/WebP, máx. 5 MB) a S3 | `201`: `ProjectImageOut` · `400` / `404` |
 | `DELETE` | `/projects/{project_id}/images/{image_id}` | Admin JWT | Elimina la imagen en S3 y su registro en MySQL | `204 No Content` · `404` |
+| `GET` | `/cv/status` | Pública | Indica si la integración LinkedIn OIDC está activa en el servidor | `200`: `{ "linkedin_enabled": bool }` |
+| `GET` | `/cv/linkedin/authorize` | Pública (`10/min`) | Genera URL de autorización LinkedIn OIDC con `state` firmado en JWT (`10 min`, sin cookies) | `200`: `{ "authorization_url": "..." }` · `503` si no está configurado |
+| `POST` | `/cv/linkedin/exchange` | Pública (`10/min`) | Valida `state` y canjea `code` OAuth en servidor; devuelve contacto directo y URL PDF opcional sin persistir PII | Body: `{ "code": "...", "state": "..." }` → `200`: `CvUnlockedOut` · `400` / `401` / `502` / `503` |
 
 ## Esquemas Principales
 
@@ -51,3 +54,14 @@ Contratos compartidos entre `backend/` (FastAPI) y `frontend/` (React).
 
 - `ProjectCreate`: `title`, `description`, `stack` (`string[]`), `status` (requeridos); `display_order` (default `0`), `start_date`, `end_date` (opcionales).
 - `ProjectUpdate`: todos los campos anteriores son opcionales.
+
+### `CvUnlockedOut`
+
+```json
+{
+  "viewer_name": "Nombre Verificado",
+  "direct_email": "correo@dominio.com",
+  "direct_phone": "+34 600 000 000",
+  "pdf_download_url": null
+}
+```

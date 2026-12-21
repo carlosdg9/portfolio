@@ -13,7 +13,9 @@
 | `backend/app/db/session.py` | Engine SQLAlchemy y sesión por petición | `get_db` |
 | `backend/app/models/project.py` | Modelos ORM `Project` y `ProjectImage` | `Project`, `ProjectImage` |
 | `backend/app/schemas/project.py` | Esquemas Pydantic (`ProjectCreate`, `ProjectUpdate`, `ProjectOut`, `ProjectImageOut`) | — |
+| `backend/app/schemas/cv.py` | Esquemas Pydantic para acceso y desbloqueo OAuth del CV (`CvAccessStatusOut`, `LinkedInAuthorizeOut`, `LinkedInExchangeIn`, `CvUnlockedOut`) | — |
 | `backend/app/api/auth.py` | Login admin con rate limit (`5/minute`) y JWT Bearer | `POST /auth/login` |
+| `backend/app/api/cv.py` | Verificación efímera con LinkedIn OpenID Connect (sin cookies) y desbloqueo de contacto directo / PDF del CV | `/cv/status`, `/cv/linkedin/authorize`, `/cv/linkedin/exchange` |
 | `backend/app/api/projects.py` | CRUD de proyectos (lectura pública, escritura protegida por JWT) | `/projects` |
 | `backend/app/api/uploads.py` | Subida y borrado de imágenes en S3 (JPEG/PNG/WebP, máx. 5 MB) | `/projects/{id}/images` |
 | `backend/alembic/` | Migraciones de esquema de MySQL | `alembic.ini` |
@@ -26,6 +28,7 @@
 | `frontend/src/main.tsx` | Montaje de React, router y providers | `main.tsx` |
 | `frontend/src/App.tsx` | Composición de rutas públicas y sección principal | `App.tsx` |
 | `frontend/src/sections/` | Secciones de la landing (`Hero`, `About`, `Projects`, `Contact`) | `Projects.tsx` |
+| `frontend/src/cv/` | Vista pública bilingüe `/cv` con maquetación A4 de 1 página y desbloqueo de PDF vía LinkedIn (`CvPage`, `cvData`) | `CvPage.tsx` |
 | `frontend/src/admin/` | Panel de administración (`AdminApp`, `AdminLogin`, `AdminDashboard`, `ProjectForm`) | `AdminApp.tsx` |
 | `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `Panel`, `Footer`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | — |
 | `frontend/src/lib/` | Cliente HTTP (`api.ts`), auth (`auth.ts`), proyectos destacados (`projects.ts`), tema (`theme.tsx`, `theme-context.ts`) e i18n (`i18n.tsx`, `language.ts`) | `api.ts`, `auth.ts` |

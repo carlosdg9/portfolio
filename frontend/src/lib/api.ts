@@ -105,3 +105,31 @@ export function uploadProjectImage(projectId: number, file: File): Promise<Proje
 export function deleteProjectImage(projectId: number, imageId: number): Promise<void> {
   return request(`/projects/${projectId}/images/${imageId}`, { method: 'DELETE' })
 }
+
+export interface CvAccessStatus {
+  linkedin_enabled: boolean
+}
+
+export interface CvUnlockedPayload {
+  viewer_name: string
+  direct_email: string | null
+  direct_phone: string | null
+  pdf_download_url: string | null
+}
+
+export function fetchCvAccessStatus(): Promise<CvAccessStatus> {
+  return request('/cv/status')
+}
+
+export async function fetchLinkedInAuthorizeUrl(): Promise<string> {
+  const data = await request<{ authorization_url: string }>('/cv/linkedin/authorize')
+  return data.authorization_url
+}
+
+export function exchangeLinkedInCode(code: string, state: string): Promise<CvUnlockedPayload> {
+  return request('/cv/linkedin/exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, state }),
+  })
+}

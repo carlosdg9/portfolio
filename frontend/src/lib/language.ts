@@ -2,11 +2,20 @@ import { createContext, useContext } from 'react'
 
 export type Language = 'es' | 'en'
 
+export type HeroIconKind = 'verified' | 'cloud' | 'shield' | 'bolt' | 'branch'
+
+export interface HeroHighlight {
+  icon: HeroIconKind
+  text: string
+}
+
 export interface Translations {
   nav: {
     about: string
     projects: string
     contact: string
+    cv: string
+    cvAria: string
     learn: string
     learnAria: string
     toggleTheme: string
@@ -15,7 +24,7 @@ export interface Translations {
   }
   hero: {
     badge: string
-    taglines: string[]
+    highlights: HeroHighlight[]
     roleLabel: string
     roleValue: string
     stackLabel: string
@@ -25,6 +34,9 @@ export interface Translations {
     emailLabel: string
     copyEmail: string
     copiedEmail: string
+    cvBannerTitle: string
+    cvBannerSubtitle: string
+    cvCta: string
   }
   about: {
     title: string
