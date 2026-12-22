@@ -295,7 +295,7 @@ function CvPage() {
           </Panel>
         </motion.div>
 
-        {/* 2. Interactive Experience — DIGITELTS with Tap Modules + Mobile Long-Press Dossier */}
+        {/* 2. Interactive Experience: DIGITELTS with Tap Modules + Mobile Long-Press Dossier */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -471,7 +471,7 @@ function CvPage() {
           </Panel>
         </motion.div>
 
-        {/* 3. Interactive Engineering Projects — Sovereign AI Pipeline + Ecosystem */}
+        {/* 3. Interactive Engineering Projects: Sovereign AI Pipeline + Ecosystem */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

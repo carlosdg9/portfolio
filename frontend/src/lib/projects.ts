@@ -28,7 +28,7 @@ interface FeaturedProjectEntry {
 const FEATURED_PROJECTS: FeaturedProjectEntry[] = [
   {
     id: 'featured-cd-learn',
-    title: 'CD / learn — Learning in Public',
+    title: 'CD / learn · Learning in Public',
     description: {
       es: 'Espacio público de documentación técnica, arquitectura y problemas reales resueltos (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript y Vercel), con búsqueda indexada y soporte bilingüe ES/EN.',
       en: 'Public technical knowledge base and Learning in Public hub covering architecture, deployments, and real production troubleshooting (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, and Vercel), with indexed search and ES/EN i18n.',

@@ -10,7 +10,7 @@ function Contact() {
       subtitle: t.contact.emailSubtitle,
       href: 'mailto:carlosdg.dev@outlook.com',
       external: false,
-      iconAccent: 'text-amber-500 dark:text-amber-400',
+      iconAccent: 'text-muted-foreground group-hover:text-[#0078D4] dark:group-hover:text-sky-400',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
           <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -23,7 +23,7 @@ function Contact() {
       subtitle: t.contact.githubSubtitle,
       href: 'https://github.com/carlosdg9',
       external: true,
-      iconAccent: 'text-violet-500 dark:text-violet-400',
+      iconAccent: 'text-muted-foreground group-hover:text-foreground',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
           <path
@@ -40,7 +40,7 @@ function Contact() {
       subtitle: t.contact.linkedinSubtitle,
       href: 'https://www.linkedin.com/in/carlosendiaz/',
       external: true,
-      iconAccent: 'text-sky-600 dark:text-sky-400',
+      iconAccent: 'text-muted-foreground group-hover:text-[#0A66C2] dark:group-hover:text-sky-400',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
           <path
@@ -71,7 +71,7 @@ function Contact() {
             className="group flex items-center justify-between gap-3 p-4 transition-colors hover:bg-accent-muted"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface transition-transform group-hover:scale-105 ${item.iconAccent}`}>
+              <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface transition-[color,transform] group-hover:scale-105 ${item.iconAccent}`}>
                 {item.icon}
               </span>
               <div className="min-w-0">

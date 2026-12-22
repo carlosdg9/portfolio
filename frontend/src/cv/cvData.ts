@@ -158,20 +158,20 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
   es: {
     backToPortfolio: 'carlosdiaz.pro',
     availableBadge: 'Disponible',
-    roleHeadline: 'Application Support · Cloud (AWS) & Desarrollo',
+    roleHeadline: 'Application Support · Cloud & Desarrollo',
     location: 'Valladolid, España',
-    oneLiner: 'Opero servicios AWS regulados en producción bajo SLA y construyo software seguro con IA.',
+    oneLiner: 'Trabajo operando servicios cloud en producción bajo SLA mientras desarrollo proyectos full-stack y aplico buenas prácticas de seguridad e IA.',
     copyEmail: 'Copiar',
     copiedEmail: 'Copiado',
     stats: [
-      { icon: 'cloud', accent: 'sky', value: '2+ años', label: 'AWS en producción (SLA)' },
-      { icon: 'layers', accent: 'violet', value: 'Sovereign AI', label: 'FastAPI · LangGraph · Rust' },
-      { icon: 'shield', accent: 'emerald', value: 'SecOps', label: '250 h Nebrija · CyberOps' },
+      { icon: 'cloud', accent: 'sky', value: '2+ años', label: 'Cloud en producción (SLA)' },
+      { icon: 'layers', accent: 'violet', value: 'Full-Stack & IA', label: 'Web · APIs · Sovereign AI' },
+      { icon: 'shield', accent: 'emerald', value: 'Seguridad', label: '250 h Nebrija · CyberOps' },
     ],
     hints: {
       openDossier: 'Ver detalle',
       closeSheet: 'Cerrar',
-      earlierToggle: 'Trayectoria previa (2018 — 2021)',
+      earlierToggle: 'Trayectoria previa (2018 - 2021)',
     },
     sections: {
       experience: 'Experiencia',
@@ -185,9 +185,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       role: 'Application Support Engineer',
       company: 'DIGITELTS by Madison',
       subCompany: 'Digitel on Trusted Services · Valladolid',
-      period: '05/2024 — Actualidad',
+      period: '05/2024 - Actualidad',
       progression: 'Prácticas → Indefinido (11/2024)',
-      shortPitch: 'Operación cloud AWS, seguridad perimetral, automatización Python y soporte N1–N2 en entorno regulado.',
+      shortPitch: 'Operación cloud AWS, seguridad perimetral, automatización Python y soporte N1-N2 en entorno regulado.',
       modules: [
         {
           id: 'aws',
@@ -224,7 +224,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           icon: 'check',
           accent: 'violet',
           title: 'SLA & Entorno Regulado',
-          short: 'JIRA N1–N2, Vídeo-ID, M365',
+          short: 'JIRA N1-N2, Vídeo-ID, M365',
           detail:
             'Gestión bajo SLA en JIRA Scrum/JSM, Git/Bitbucket y Postman; verificación normativa de vídeo-identificación, informes técnicos y M365.',
           tags: ['JIRA Scrum/JSM', 'Git/Bitbucket', 'Postman', 'Vídeo-ID', 'M365'],
@@ -234,7 +234,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         eyebrow: 'Experiencia en Producción',
         title: 'Application Support Engineer',
         subtitle: 'DIGITELTS by Madison (Digitel on Trusted Services) · Valladolid',
-        period: '05/2024 — Actualidad · Prácticas → Indefinido (11/2024)',
+        period: '05/2024 - Actualidad · Prácticas → Indefinido (11/2024)',
         summary:
           'Soporte técnico avanzado, operación en nube AWS y fiabilidad de servicios B2B regulados de confianza digital bajo acuerdos SLA.',
         highlights: [
@@ -252,7 +252,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           },
           {
             label: 'Python y SQL',
-            text: 'Automatizaciones en Python (y soporte básico PHP) para bajar tiempos N1–N2; consultas optimizadas y stored procedures en MySQL/PostgreSQL (DBeaver).',
+            text: 'Automatizaciones en Python (y soporte básico PHP) para bajar tiempos N1-N2; consultas optimizadas y stored procedures en MySQL/PostgreSQL (DBeaver).',
           },
           {
             label: 'Operación y normativa',
@@ -264,13 +264,13 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     },
     earlierRoles: [
       {
-        role: 'Agente Telefónico — Reactivación Bancaria',
+        role: 'Agente Telefónico (Reactivación Bancaria)',
         company: 'Madison MK · Valladolid',
         period: '2021',
         short: 'Gestión de productos financieros (Cetelem, Xfera Consumer Finance, Cajamar Consumo).',
       },
       {
-        role: 'Prácticas — Asistente de Calidad (SPC)',
+        role: 'Prácticas: Asistente de Calidad (SPC)',
         company: 'Creditex · Trujillo, Perú',
         period: '2018',
         short: 'Control estadístico de procesos, documentación de calidad y calibración de laboratorio.',
@@ -279,7 +279,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     sovereign: {
       title: 'Sovereign AI',
       status: 'En desarrollo',
-      period: '2026 — Actualidad',
+      period: '2026 - Actualidad',
       pitch: 'Middleware multi-tenant RGPD-by-design para automatizar documentos sin fugas de PII ni alucinaciones fiscales.',
       steps: [
         {
@@ -329,9 +329,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       ],
       dossier: {
         eyebrow: 'Proyecto Principal de Ingeniería',
-        title: 'Sovereign AI — Núcleo Multi-Tenant RGPD-by-design',
+        title: 'Sovereign AI: Núcleo Multi-Tenant RGPD-by-design',
         subtitle: 'Arquitectura 80/20: Core Python/FastAPI · Consola React 19 · Edge Agent Rust',
-        period: '2026 — En desarrollo activo',
+        period: '2026 - En desarrollo activo',
         summary:
           'Sistema diseñado para que empresas y asesorías automaticen facturas y documentos con IA sin exponer datos personales, separando lectura semántica (LLM) de cálculo determinista y seguridad.',
         highlights: [
@@ -358,9 +358,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     ecosystem: {
       title: 'carlosdiaz.pro & CD / learn',
       status: 'Activo',
-      period: '2025 — Actualidad',
-      pitch: 'Laboratorio práctico full-stack + base pública bilingüe documentando arquitectura, Linux y producción real.',
-      tags: ['React 19', 'TypeScript', 'FastAPI', 'Docker', 'Linux / Nginx', 'Astro / Starlight'],
+      period: '2025 - Actualidad',
+      pitch: 'Laboratorio práctico full-stack y base pública bilingüe donde documento arquitectura, despliegues y problemas reales.',
+      tags: ['React 19', 'TypeScript', 'FastAPI', 'Docker', 'Nginx / TLS', 'Astro / Starlight'],
       links: [
         { label: 'carlosdiaz.pro', href: 'https://carlosdiaz.pro' },
         { label: 'learn.carlosdiaz.pro', href: 'https://learn.carlosdiaz.pro/' },
@@ -369,9 +369,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         eyebrow: 'Ecosistema Propio',
         title: 'carlosdiaz.pro & CD / learn',
         subtitle: 'Full-Stack Lab · Learning in Public (ES/EN)',
-        period: '2025 — Actualidad',
+        period: '2025 - Actualidad',
         summary:
-          'Entorno vivo para practicar de principio a fin frontend, APIs REST, bases de datos, contenedores Docker, despliegue Linux/Nginx/TLS y documentación técnica abierta.',
+          'Entorno vivo para practicar de principio a fin frontend, APIs REST, bases de datos, contenedores Docker, despliegue con Nginx/TLS y documentación técnica abierta.',
         highlights: [
           {
             label: 'Portfolio Full-Stack',
@@ -379,7 +379,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           },
           {
             label: 'CD / learn',
-            text: 'Hub público bilingüe construido con Astro, Starlight y Pagefind donde documento redes, DNS/TLS, hardening Linux y troubleshooting real.',
+            text: 'Hub público bilingüe construido con Astro, Starlight y Pagefind donde documento redes, DNS/TLS, buenas prácticas de seguridad y resolución de incidencias reales.',
           },
         ],
         tags: ['React 19', 'TypeScript', 'FastAPI', 'MySQL', 'Docker', 'Nginx/TLS', 'Astro', 'Vercel'],
@@ -401,7 +401,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           { name: 'CloudWatch & Grafana', context: 'Logs Insights, métricas y alertas', level: 'Diario' },
           { name: 'Python & SQL', context: 'Automatización, consultas y procedimientos', level: 'Diario' },
           { name: 'MySQL & PostgreSQL', context: 'Trazabilidad y administración (DBeaver)', level: 'Intermedio' },
-          { name: 'Linux & Git', context: 'Servidores, Bitbucket, JIRA Scrum/JSM, Postman', level: 'Diario' },
+          { name: 'Git & Operación', context: 'Bitbucket, JIRA Scrum/JSM, Postman, despliegues', level: 'Diario' },
         ],
       },
       {
@@ -421,10 +421,10 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       {
         id: 'security',
         icon: 'shield',
-        label: 'SecOps & Datos',
-        caption: 'Formación activa en seguridad operativa, privacidad y reporting',
+        label: 'Seguridad & Datos',
+        caption: 'Formación activa en buenas prácticas de seguridad, privacidad y reporting',
         items: [
-          { name: 'Hardening Linux', context: 'Configuración segura de servicios y protocolos', level: 'Enfoque' },
+          { name: 'Buenas prácticas de seguridad', context: 'Diseño defensivo, control de accesos y prevención en servicios web e IA', level: 'Enfoque' },
           { name: 'RGPD-by-design', context: 'Presidio PII, auditoría inmutable, Zero-Trust', level: 'Proyectos' },
           { name: 'CyberOps (Cisco)', context: 'Operaciones de seguridad · examen 200-201', level: 'En curso' },
           { name: 'Ciberseguridad Nebrija', context: '250 h · 10 ECTS certificados', level: 'Certificado' },
@@ -441,7 +441,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         active: true,
       },
       { title: 'T.S. Desarrollo de Aplicaciones Multiplataforma (DAM)', org: 'Universae · Valladolid', period: '2026' },
-      { title: 'Ingeniería Industrial', org: 'Universidad Privada del Norte · Perú', period: '2014–2018' },
+      { title: 'Ingeniería Industrial', org: 'Universidad Privada del Norte · Perú', period: '2014 - 2018' },
     ],
     training: [
       { title: 'CyberOps Associate (200-201)', org: 'Cisco Networking Academy', period: '2026', meta: 'En curso', active: true },
@@ -456,27 +456,27 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     ],
     goal: {
       title: 'Siguiente paso',
-      text: 'Crecer hacia roles donde converjan desarrollo, DevOps, hardening Linux y seguridad en producción.',
-      tags: ['Backend / Full-Stack', 'DevOps & Cloud', 'Linux Hardening'],
+      text: 'Seguir creciendo hacia desarrollo full-stack, cloud y soluciones seguras con IA, combinando experiencia en producción con proyectos demostrables.',
+      tags: ['Full-Stack', 'Cloud & DevOps', 'Buenas prácticas en seguridad'],
     },
   },
   en: {
     backToPortfolio: 'carlosdiaz.pro',
     availableBadge: 'Available',
-    roleHeadline: 'Application Support · Cloud (AWS) & Development',
+    roleHeadline: 'Application Support · Cloud & Development',
     location: 'Valladolid, Spain',
-    oneLiner: 'I operate regulated production AWS services under SLA and build secure AI software.',
+    oneLiner: 'I operate cloud services in production under SLA while building full-stack projects with practical AI and security best practices.',
     copyEmail: 'Copy',
     copiedEmail: 'Copied',
     stats: [
-      { icon: 'cloud', accent: 'sky', value: '2+ yrs', label: 'Production AWS (SLA)' },
-      { icon: 'layers', accent: 'violet', value: 'Sovereign AI', label: 'FastAPI · LangGraph · Rust' },
-      { icon: 'shield', accent: 'emerald', value: 'SecOps', label: '250h Cert · CyberOps' },
+      { icon: 'cloud', accent: 'sky', value: '2+ yrs', label: 'Production Cloud (SLA)' },
+      { icon: 'layers', accent: 'violet', value: 'Full-Stack & AI', label: 'Web · APIs · Sovereign AI' },
+      { icon: 'shield', accent: 'emerald', value: 'Security', label: '250h Cert · CyberOps' },
     ],
     hints: {
       openDossier: 'Full details',
       closeSheet: 'Close',
-      earlierToggle: 'Earlier experience (2018 — 2021)',
+      earlierToggle: 'Earlier experience (2018 - 2021)',
     },
     sections: {
       experience: 'Experience',
@@ -490,9 +490,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       role: 'Application Support Engineer',
       company: 'DIGITELTS by Madison',
       subCompany: 'Digitel on Trusted Services · Valladolid',
-      period: '05/2024 — Present',
+      period: '05/2024 - Present',
       progression: 'Intern → Permanent (11/2024)',
-      shortPitch: 'Production AWS operations, edge security, Python automation, and N1–N2 support in a regulated B2B environment.',
+      shortPitch: 'Production AWS operations, edge security, Python automation, and N1-N2 support in a regulated B2B environment.',
       modules: [
         {
           id: 'aws',
@@ -529,7 +529,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           icon: 'check',
           accent: 'violet',
           title: 'SLA & Regulated Ops',
-          short: 'JIRA N1–N2, Video-ID, M365',
+          short: 'JIRA N1-N2, Video-ID, M365',
           detail:
             'SLA incident & release workflows in JIRA Scrum/JSM, Git/Bitbucket, and Postman; regulated video-identification verification and M365 admin.',
           tags: ['JIRA Scrum/JSM', 'Git/Bitbucket', 'Postman', 'Video-ID', 'M365'],
@@ -539,7 +539,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         eyebrow: 'Production Experience',
         title: 'Application Support Engineer',
         subtitle: 'DIGITELTS by Madison (Digitel on Trusted Services) · Valladolid',
-        period: '05/2024 — Present · Intern → Permanent (11/2024)',
+        period: '05/2024 - Present · Intern → Permanent (11/2024)',
         summary:
           'Advanced technical support, AWS cloud operations, and reliability for regulated B2B digital trust services under strict SLAs.',
         highlights: [
@@ -557,7 +557,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           },
           {
             label: 'Python & SQL',
-            text: 'Python automations (and basic PHP support) to reduce N1–N2 resolution times; optimized queries and stored procedures in MySQL/PostgreSQL (DBeaver).',
+            text: 'Python automations (and basic PHP support) to reduce N1-N2 resolution times; optimized queries and stored procedures in MySQL/PostgreSQL (DBeaver).',
           },
           {
             label: 'Operations & compliance',
@@ -569,13 +569,13 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     },
     earlierRoles: [
       {
-        role: 'Phone Agent — Banking Reactivation',
+        role: 'Phone Agent (Banking Reactivation)',
         company: 'Madison MK · Valladolid',
         period: '2021',
         short: 'Financial products management (Cetelem, Xfera Consumer Finance, Cajamar Consumo).',
       },
       {
-        role: 'Internship — Quality Assistant (SPC)',
+        role: 'Internship: Quality Assistant (SPC)',
         company: 'Creditex · Trujillo, Peru',
         period: '2018',
         short: 'Statistical process control (SPC), quality documentation, and lab equipment calibration.',
@@ -584,7 +584,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     sovereign: {
       title: 'Sovereign AI',
       status: 'In progress',
-      period: '2026 — Present',
+      period: '2026 - Present',
       pitch: 'GDPR-by-design multi-tenant AI middleware for document automation with zero PII leaks and deterministic tax math.',
       steps: [
         {
@@ -634,9 +634,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       ],
       dossier: {
         eyebrow: 'Flagship Engineering Project',
-        title: 'Sovereign AI — GDPR-by-Design Multi-Tenant Core',
+        title: 'Sovereign AI: GDPR-by-Design Multi-Tenant Core',
         subtitle: '80/20 Architecture: Python/FastAPI Core · React 19 Console · Rust Edge Agent',
-        period: '2026 — Active development',
+        period: '2026 - Active development',
         summary:
           'Enterprise middleware enabling companies to automate invoices and documents with AI without leaking personal data, cleanly separating LLM extraction from deterministic tax math and security.',
         highlights: [
@@ -663,9 +663,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     ecosystem: {
       title: 'carlosdiaz.pro & CD / learn',
       status: 'Active',
-      period: '2025 — Present',
-      pitch: 'Hands-on full-stack lab + open bilingual engineering hub documenting architecture, Linux, and real production fixes.',
-      tags: ['React 19', 'TypeScript', 'FastAPI', 'Docker', 'Linux / Nginx', 'Astro / Starlight'],
+      period: '2025 - Present',
+      pitch: 'Hands-on full-stack lab and open bilingual hub documenting architecture, deployments, and real production fixes.',
+      tags: ['React 19', 'TypeScript', 'FastAPI', 'Docker', 'Nginx / TLS', 'Astro / Starlight'],
       links: [
         { label: 'carlosdiaz.pro', href: 'https://carlosdiaz.pro' },
         { label: 'learn.carlosdiaz.pro', href: 'https://learn.carlosdiaz.pro/en/' },
@@ -674,9 +674,9 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         eyebrow: 'Personal Ecosystem',
         title: 'carlosdiaz.pro & CD / learn',
         subtitle: 'Full-Stack Lab · Learning in Public (ES/EN)',
-        period: '2025 — Present',
+        period: '2025 - Present',
         summary:
-          'Live hands-on environment covering frontend engineering, REST APIs, databases, Docker containers, Linux/Nginx/TLS deployments, and open technical writing.',
+          'Live hands-on environment covering frontend engineering, REST APIs, databases, Docker containers, Nginx/TLS deployments, and open technical writing.',
         highlights: [
           {
             label: 'Full-Stack Portfolio',
@@ -684,7 +684,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           },
           {
             label: 'CD / learn',
-            text: 'Bilingual public knowledge base built with Astro, Starlight, and Pagefind documenting networking, DNS/TLS, Linux hardening, and production troubleshooting.',
+            text: 'Bilingual public knowledge base built with Astro, Starlight, and Pagefind documenting networking, DNS/TLS, security best practices, and real troubleshooting.',
           },
         ],
         tags: ['React 19', 'TypeScript', 'FastAPI', 'MySQL', 'Docker', 'Nginx/TLS', 'Astro', 'Vercel'],
@@ -706,7 +706,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
           { name: 'CloudWatch & Grafana', context: 'Logs Insights, metrics & alerting', level: 'Daily' },
           { name: 'Python & SQL', context: 'Automations, complex queries & procedures', level: 'Daily' },
           { name: 'MySQL & PostgreSQL', context: 'Traceability & administration (DBeaver)', level: 'Intermediate' },
-          { name: 'Linux & Git', context: 'Servers, Bitbucket, JIRA Scrum/JSM, Postman', level: 'Daily' },
+          { name: 'Git & Operations', context: 'Bitbucket, JIRA Scrum/JSM, Postman, deployments', level: 'Daily' },
         ],
       },
       {
@@ -726,10 +726,10 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       {
         id: 'security',
         icon: 'shield',
-        label: 'SecOps & Data',
-        caption: 'Active training in operational security, privacy, and reporting',
+        label: 'Security & Data',
+        caption: 'Active training in security best practices, privacy, and reporting',
         items: [
-          { name: 'Linux Hardening', context: 'Secure server & protocol configuration', level: 'Focus' },
+          { name: 'Security Best Practices', context: 'Defensive design, access control, and preventive security for web & AI services', level: 'Focus' },
           { name: 'GDPR-by-design', context: 'Presidio PII, append-only audit, Zero-Trust', level: 'Projects' },
           { name: 'CyberOps (Cisco)', context: 'Security operations · 200-201 track', level: 'In progress' },
           { name: 'Nebrija Cybersecurity', context: '250h · 10 ECTS certified', level: 'Certified' },
@@ -746,7 +746,7 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
         active: true,
       },
       { title: 'Higher Technical Degree in Multiplatform App Dev (DAM)', org: 'Universae · Valladolid', period: '2026' },
-      { title: 'Industrial Engineering', org: 'Universidad Privada del Norte · Peru', period: '2014–2018' },
+      { title: 'Industrial Engineering', org: 'Universidad Privada del Norte · Peru', period: '2014 - 2018' },
     ],
     training: [
       { title: 'CyberOps Associate (200-201)', org: 'Cisco Networking Academy', period: '2026', meta: 'In progress', active: true },
@@ -761,8 +761,8 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
     ],
     goal: {
       title: 'Next Chapter',
-      text: 'Growing into roles where software engineering, DevOps, Linux hardening, and production security converge.',
-      tags: ['Backend / Full-Stack', 'DevOps & Cloud', 'Linux Hardening'],
+      text: 'Growing into full-stack development, cloud, and secure AI solutions, combining production experience with demonstrable projects.',
+      tags: ['Full-Stack', 'Cloud & DevOps', 'Security Best Practices'],
     },
   },
 }

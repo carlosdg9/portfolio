@@ -199,7 +199,7 @@ function Hero() {
 
       <div className="grid gap-x-8 gap-y-3 border-t border-line bg-surface/40 px-5 py-4 sm:grid-cols-2">
         <div className="flex items-center gap-3 text-sm">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-sky-500 dark:text-sky-400">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
             </svg>
@@ -211,7 +211,7 @@ function Hero() {
         </div>
 
         <div className="flex items-center gap-3 text-sm">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-success">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10Z" />
               <circle cx="12" cy="11" r="2" />
@@ -224,7 +224,7 @@ function Hero() {
         </div>
 
         <div className="flex items-center gap-3 text-sm">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-violet-500 dark:text-violet-400">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
               <rect x="3" y="4" width="18" height="6" rx="1.5" />
               <rect x="3" y="14" width="18" height="6" rx="1.5" />
@@ -239,7 +239,7 @@ function Hero() {
         </div>
 
         <div className="flex items-center gap-3 text-sm">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-amber-500 dark:text-amber-400">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4">
               <rect x="3" y="5" width="18" height="14" rx="2" />
               <path strokeLinecap="round" strokeLinejoin="round" d="m3 7 9 6 9-6" />
@@ -265,7 +265,7 @@ function Hero() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/70 px-5 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-link">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M14 2v6h6M8 13h8M8 17h5" />

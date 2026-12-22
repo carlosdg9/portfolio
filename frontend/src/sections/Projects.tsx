@@ -12,7 +12,7 @@ function formatPeriod(project: DisplayProject, presentLabel: string): string | n
   const end = project.end_date ? project.end_date.slice(0, 7) : presentLabel
   if (!start) return end
   if (start === end) return start
-  return `${start} — ${end}`
+  return `${start} - ${end}`
 }
 
 function ProjectRow({
@@ -40,13 +40,7 @@ function ProjectRow({
   return (
     <div>
       <div className="relative flex items-center transition-colors hover:bg-accent-muted">
-        <div
-          className={`mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface ${
-            isDocsProject
-              ? 'text-amber-500 dark:text-amber-400'
-              : 'text-sky-500 dark:text-sky-400'
-          }`}
-        >
+        <div className="mx-4 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-muted-foreground">
           {isDocsProject ? (
             <svg
               viewBox="0 0 24 24"
