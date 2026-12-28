@@ -38,6 +38,15 @@ export interface Translations {
     cvBannerSubtitle: string
     cvCta: string
   }
+  intelBanner: {
+    regionLabel: string
+    badge: string
+    loading: string
+    previousItem: string
+    nextItem: string
+    viewAll: string
+    viewAllAria: string
+  }
   about: {
     title: string
     paragraphs: string[]
