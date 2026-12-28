@@ -37,6 +37,15 @@ const dictionary: Record<Language, Translations> = {
       cvBannerSubtitle: 'Experiencia en cloud, proyectos propios y formación técnica',
       cvCta: 'Ver CV',
     },
+    intelBanner: {
+      regionLabel: 'Últimas alertas y novedades técnicas del radar',
+      badge: 'Radar',
+      loading: 'Cargando radar técnico...',
+      previousItem: 'Elemento anterior del radar',
+      nextItem: 'Siguiente elemento del radar',
+      viewAll: 'Ver radar',
+      viewAllAria: 'Abrir vista completa del radar en learn.carlosdiaz.pro/radar',
+    },
     about: {
       title: 'Sobre mí',
       paragraphs: [
@@ -112,6 +121,15 @@ const dictionary: Record<Language, Translations> = {
       cvBannerTitle: 'Technical resume',
       cvBannerSubtitle: 'Cloud operations, software projects & technical training',
       cvCta: 'Open CV',
+    },
+    intelBanner: {
+      regionLabel: 'Latest technical intelligence radar alerts',
+      badge: 'Radar',
+      loading: 'Loading technical radar...',
+      previousItem: 'Previous radar item',
+      nextItem: 'Next radar item',
+      viewAll: 'Full radar',
+      viewAllAria: 'Open full radar view at learn.carlosdiaz.pro/radar',
     },
     about: {
       title: 'About',
