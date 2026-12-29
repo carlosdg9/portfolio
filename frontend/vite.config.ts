@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 
 const LOCAL_RADAR_MOCK_PATH = path.resolve(
   import.meta.dirname,
-  '../../sovereign-scrapper/out/latest.json',
+  '../../intel-radar-worker/out/latest.json',
 )
 
 function localRadarMockPlugin(): Plugin {
