@@ -43,8 +43,8 @@ const dictionary: Record<Language, Translations> = {
       loading: 'Cargando radar técnico...',
       previousItem: 'Elemento anterior del radar',
       nextItem: 'Siguiente elemento del radar',
-      viewAll: 'Ver radar',
-      viewAllAria: 'Abrir vista completa del radar en learn.carlosdiaz.pro/radar',
+      viewAll: 'Ver pulse',
+      viewAllAria: 'Abrir monitor completo CD / pulse',
     },
     about: {
       title: 'Sobre mí',
@@ -128,8 +128,8 @@ const dictionary: Record<Language, Translations> = {
       loading: 'Loading technical radar...',
       previousItem: 'Previous radar item',
       nextItem: 'Next radar item',
-      viewAll: 'Full radar',
-      viewAllAria: 'Open full radar view at learn.carlosdiaz.pro/radar',
+      viewAll: 'Open pulse',
+      viewAllAria: 'Open full CD / pulse monitor',
     },
     about: {
       title: 'About',
