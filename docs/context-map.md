@@ -25,12 +25,14 @@
 
 | Ruta | Responsabilidad | Puntos de entrada |
 | :--- | :--- | :--- |
-| `frontend/src/main.tsx` | Montaje de React, router y providers | `main.tsx` |
+| `frontend/src/main.tsx` | Montaje de React y providers globales (`QueryClient`, `Theme`, `Language`) | `main.tsx` |
+| `frontend/src/AppRouter.tsx` | Enrutador principal con carga diferida (`lazy` + `Suspense`) de `/cv`, `/pulse` (y redirect `/radar` → `/pulse`) y `/admin` | `AppRouter.tsx` |
 | `frontend/src/App.tsx` | Composición de rutas públicas y sección principal | `App.tsx` |
-| `frontend/src/sections/` | Secciones de la landing (`Hero`, `About`, `Projects`, `Contact`) | `Projects.tsx` |
+| `frontend/src/sections/` | Secciones de la landing (`Hero`, `About`, `Projects`, `Contact`), incluyendo la tarjeta viva de `CD / pulse` integrada en `Projects` | `Projects.tsx` |
+| `frontend/src/pulse/` | Aplicación dedicada `/pulse` (`CD / pulse`): explorador curado de señales con filtros explicativos, topología global 3D/2D WebGL (`cobe`) conectada a `health.json` e inspector de arquitectura de seguridad (`PulsePage`, `PulseFeedView`, `PulseNetworkView`, `PulseGlobe`, `pulseData`) | `PulsePage.tsx` |
 | `frontend/src/cv/` | CV interactivo bilingüe `/cv` con widgets Bento, pipeline táctil de Sovereign AI y bottom-sheet móvil por pulsación (`CvPage`, `cvData`, `CvIcons`, `DetailSheet`) | `CvPage.tsx` |
 | `frontend/src/admin/` | Panel de administración (`AdminApp`, `AdminLogin`, `AdminDashboard`, `ProjectForm`) | `AdminApp.tsx` |
-| `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `IntelBanner`, `Panel`, `Footer`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | `IntelBanner.tsx` |
+| `frontend/src/components/` | Componentes visuales reutilizables (`NavBar`, `PulseProjectShowcase`, `IntelBanner`, `Panel`, `Footer`, `GlassPanel`, `BackgroundGlow`, `RevealOnScroll`) | `PulseProjectShowcase.tsx` |
 | `frontend/src/lib/` | Cliente HTTP (`api.ts`), radar técnico con Zod (`radar.ts`), auth (`auth.ts`), proyectos destacados (`projects.ts`), tema (`theme.tsx`, `theme-context.ts`) e i18n (`i18n.tsx`, `language.ts`) | `api.ts`, `radar.ts`, `auth.ts` |
 
 ## Raíz y Despliegue

@@ -3,8 +3,12 @@ import {
   RADAR_TIMEOUT_MS,
   decodeBasicHtmlEntities,
   fetchLatestRadar,
+  isInformationalNoiseItem,
   isSafeHttpsUrl,
+  parseArchiveIndex,
   parseLatestFeed,
+  parsePipelineHealth,
+  selectCuratedHighlights,
   selectTopSignalItems,
   type RadarItem,
 } from './radar'
@@ -210,6 +214,75 @@ describe('selectTopSignalItems', () => {
     const parsed = parseLatestFeed(SAMPLE_LATEST_PAYLOAD)
     const duplicated: RadarItem[] = [parsed!.items[1], parsed!.items[1]]
     expect(selectTopSignalItems(duplicated, 6)).toHaveLength(1)
+  })
+
+  it('demotes MSRC informational acknowledgement noise behind genuine signals', () => {
+    const parsed = parseLatestFeed(SAMPLE_LATEST_PAYLOAD)!
+    const noisyItem: RadarItem = {
+      ...parsed.items[3],
+      id: 'msrc-noise',
+      severity: 'HIGH',
+      summary: 'Updated an acknowledgement. This is an informational change only.',
+    }
+    expect(isInformationalNoiseItem(noisyItem)).toBe(true)
+
+    const ranked = selectTopSignalItems([noisyItem, parsed.items[0]], 2)
+    expect(ranked[0].id).toBe('item-info-newest')
+    expect(ranked[1].id).toBe('msrc-noise')
+  })
+})
+
+describe('selectCuratedHighlights & telemetry schemas', () => {
+  it('picks 3 diverse items across security, AI models, and dev tools without repeating sources', () => {
+    const parsed = parseLatestFeed(SAMPLE_LATEST_PAYLOAD)!
+    const highlights = selectCuratedHighlights(parsed.items, 3)
+    expect(highlights).toHaveLength(3)
+    const categories = highlights.map((h) => h.category)
+    expect(categories).toContain('CYBER_THREAT')
+    expect(categories).toContain('AI_MODELS')
+    expect(categories).toContain('DEV_TOOLS')
+  })
+
+  it('validates archive/index.json and rejects path traversal entries', () => {
+    const index = parseArchiveIndex({
+      schema_version: '1.0',
+      generated_at: '2026-12-29T10:00:00Z',
+      months: [
+        { month: '2026-12', count: 42, path: 'archive/2026-12.json' },
+        { month: '2026-11', count: 10, path: '../secret.json' },
+      ],
+    })
+    expect(index).not.toBeNull()
+    expect(index?.months).toHaveLength(1)
+    expect(index?.months[0].month).toBe('2026-12')
+  })
+
+  it('validates health.json and sorts FAILED -> DEGRADED -> OK', () => {
+    const health = parsePipelineHealth({
+      schema_version: '1.0',
+      generated_at: '2026-12-29T10:00:00Z',
+      sources: {
+        okSrc: {
+          source_id: 'openai-news',
+          source_name: 'OpenAI News',
+          ingestion_method: 'RSS',
+          status: 'OK',
+          latency_ms: 110,
+          items_count: 8,
+        },
+        degSrc: {
+          source_id: 'anthropic-news',
+          source_name: 'Anthropic Newsroom',
+          ingestion_method: 'SCRAPER',
+          status: 'DEGRADED',
+          fallback_level: 2,
+          latency_ms: 340,
+          items_count: 5,
+        },
+      },
+    })
+    expect(health).not.toBeNull()
+    expect(health?.sources.map((s) => s.status)).toEqual(['DEGRADED', 'OK'])
   })
 })
 

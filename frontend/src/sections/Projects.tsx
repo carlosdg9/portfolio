@@ -5,6 +5,7 @@ import { fetchProjects } from '../lib/api'
 import { useLanguage } from '../lib/language'
 import { getFeaturedProjects, mapApiProject, type DisplayProject } from '../lib/projects'
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '../components/Panel'
+import PulseProjectShowcase from '../components/PulseProjectShowcase'
 
 function formatPeriod(project: DisplayProject, presentLabel: string): string | null {
   if (!project.start_date && !project.end_date) return null
@@ -243,33 +244,36 @@ function Projects() {
   return (
     <Panel id="proyectos">
       <PanelHeader>
-        <PanelTitle sup={allProjects.length}>{t.projects.title}</PanelTitle>
+        <PanelTitle sup={allProjects.length + 1}>{t.projects.title}</PanelTitle>
       </PanelHeader>
 
-      {allProjects.length > 0 ? (
-        <div className="divide-y divide-line">
-          {allProjects.map((project, index) => {
-            const defaultOpen = index === 0
-            const isOpen = openIds[project.id] ?? defaultOpen
-            return (
-              <ProjectRow
-                key={project.id}
-                project={project}
-                isOpen={isOpen}
-                onToggle={() => toggleProject(project.id, defaultOpen)}
-              />
-            )
-          })}
-        </div>
-      ) : (
-        <PanelContent>
-          {isLoading && <p className="font-mono text-xs text-muted-foreground">{t.projects.loading}</p>}
-          {isError && <p className="font-mono text-xs text-muted-foreground">{t.projects.error}</p>}
-          {!isLoading && !isError && (
-            <p className="font-mono text-xs text-muted-foreground">{t.projects.empty}</p>
-          )}
-        </PanelContent>
-      )}
+      <div className="divide-y divide-line">
+        <PulseProjectShowcase />
+
+        {allProjects.map((project) => {
+          const defaultOpen = false
+          const isOpen = openIds[project.id] ?? defaultOpen
+          return (
+            <ProjectRow
+              key={project.id}
+              project={project}
+              isOpen={isOpen}
+              onToggle={() => toggleProject(project.id, defaultOpen)}
+            />
+          )
+        })}
+
+        {allProjects.length === 0 && (isLoading || isError) && (
+          <PanelContent>
+            {isLoading && (
+              <p className="font-mono text-xs text-muted-foreground">{t.projects.loading}</p>
+            )}
+            {isError && (
+              <p className="font-mono text-xs text-muted-foreground">{t.projects.error}</p>
+            )}
+          </PanelContent>
+        )}
+      </div>
     </Panel>
   )
 }

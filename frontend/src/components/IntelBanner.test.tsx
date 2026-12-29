@@ -139,7 +139,7 @@ describe('IntelBanner', () => {
     expect(screen.getByText('1/3')).toBeInTheDocument()
     expect(screen.queryByText(/Malicious XSS item/i)).not.toBeInTheDocument()
 
-    const fullRadarLink = screen.getByRole('link', { name: /learn\.carlosdiaz\.pro\/radar/i })
+    const fullRadarLink = screen.getByRole('link', { name: /CD \/ pulse/i })
     expect(fullRadarLink).toHaveAttribute('href', RADAR_FULL_VIEW_URL)
     expect(fullRadarLink).toHaveAttribute('target', '_blank')
     expect(fullRadarLink).toHaveAttribute('rel', 'noopener noreferrer')
