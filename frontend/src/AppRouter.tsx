@@ -1,10 +1,15 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, RouterProvider, createBrowserRouter } from 'react-router'
+import { Navigate, RouterProvider, createBrowserRouter, useLocation } from 'react-router'
 import App from './App.tsx'
 
 const CvPage = lazy(() => import('./cv/CvPage.tsx'))
 const PulsePage = lazy(() => import('./pulse/PulsePage.tsx'))
 const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
+
+export function LegacyTechNewsRedirect() {
+  const location = useLocation()
+  return <Navigate to={`/tech-news${location.search}${location.hash}`} replace />
+}
 
 const router = createBrowserRouter([
   { path: '/', element: <App /> },
@@ -17,14 +22,15 @@ const router = createBrowserRouter([
     ),
   },
   {
-    path: '/pulse',
+    path: '/tech-news',
     element: (
       <Suspense fallback={<div className="min-h-screen bg-background" />}>
         <PulsePage />
       </Suspense>
     ),
   },
-  { path: '/radar', element: <Navigate to="/pulse" replace /> },
+  { path: '/pulse', element: <LegacyTechNewsRedirect /> },
+  { path: '/radar', element: <LegacyTechNewsRedirect /> },
   {
     path: '/admin',
     element: (

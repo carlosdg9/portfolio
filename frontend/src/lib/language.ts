@@ -1,6 +1,33 @@
 import { createContext, useContext } from 'react'
 
-export type Language = 'es' | 'en'
+export type Language = 'es' | 'en' | 'pl' | 'de' | 'fr' | 'it'
+
+export interface LanguageMeta {
+  code: Language
+  shortCode: string
+  nativeName: string
+  flag: string
+  intlLocale: string
+}
+
+export const SUPPORTED_LANGUAGES: readonly LanguageMeta[] = [
+  { code: 'es', shortCode: 'ES', nativeName: 'Español', flag: '🇪🇸', intlLocale: 'es-ES' },
+  { code: 'en', shortCode: 'EN', nativeName: 'English', flag: '🇬🇧', intlLocale: 'en-US' },
+  { code: 'pl', shortCode: 'PL', nativeName: 'Polski', flag: '🇵🇱', intlLocale: 'pl-PL' },
+  { code: 'de', shortCode: 'DE', nativeName: 'Deutsch', flag: '🇩🇪', intlLocale: 'de-DE' },
+  { code: 'fr', shortCode: 'FR', nativeName: 'Français', flag: '🇫🇷', intlLocale: 'fr-FR' },
+  { code: 'it', shortCode: 'IT', nativeName: 'Italiano', flag: '🇮🇹', intlLocale: 'it-IT' },
+] as const
+
+export function getLanguageMeta(lang: Language): LanguageMeta {
+  return SUPPORTED_LANGUAGES.find((entry) => entry.code === lang) ?? SUPPORTED_LANGUAGES[0]
+}
+
+const SUPPORTED_CODES = new Set<string>(SUPPORTED_LANGUAGES.map((entry) => entry.code))
+
+export function isSupportedLanguage(value: string | null | undefined): value is Language {
+  return Boolean(value && SUPPORTED_CODES.has(value))
+}
 
 export type HeroIconKind = 'verified' | 'cloud' | 'shield' | 'bolt' | 'branch'
 
@@ -11,8 +38,11 @@ export interface HeroHighlight {
 
 export interface Translations {
   nav: {
+    primaryNavAria: string
     about: string
     projects: string
+    techNews: string
+    techNewsAria: string
     contact: string
     cv: string
     cvAria: string
@@ -20,6 +50,7 @@ export interface Translations {
     learnAria: string
     toggleTheme: string
     toggleLanguage: string
+    selectLanguageAria: string
     homeAria: string
   }
   hero: {

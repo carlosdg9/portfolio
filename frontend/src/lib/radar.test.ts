@@ -138,6 +138,52 @@ describe('parseLatestFeed', () => {
     expect(parsed?.items[0].title).toBe('Introducing Claude Opus 5.6 and AI R&D updates')
   })
 
+  it('accepts enriched optional fields (excerpt, highlights, extraction_layer, geo) while staying backward-compatible', () => {
+    const enrichedPayload = {
+      schema_version: '1.0',
+      generated_at: '2027-01-01T12:00:00Z',
+      items: [
+        {
+          id: 'enriched-1',
+          title: 'Claude Safety &amp; Alignment Report',
+          summary: 'Short summary for cards.',
+          excerpt: 'Extended clean excerpt with rich details from the official article.',
+          highlights: ['Point one &amp; details', 'Point two&nbsp;verified'],
+          url: 'https://www.anthropic.com/news/safety-report',
+          source: 'Anthropic Newsroom',
+          source_id: 'anthropic-news',
+          extraction_layer: 'scraper:css+article',
+          category: 'AI_MODELS',
+          severity: 'INFO',
+          ingestion_method: 'SCRAPER',
+          published_at: '2027-01-01T10:00:00Z',
+          fetched_at: '2027-01-01T12:00:00Z',
+          tags: ['anthropic-news'],
+          source_origin: {
+            country_code: 'US',
+            label: 'San Francisco, CA',
+            lat: 37.789,
+            lng: -122.401,
+          },
+          mentioned_countries: [
+            { country_code: 'UA', label: 'Ukraine', lat: 50.4501, lng: 30.5234 },
+          ],
+        },
+      ],
+    }
+
+    const parsed = parseLatestFeed(enrichedPayload)
+    expect(parsed).not.toBeNull()
+    expect(parsed?.items).toHaveLength(1)
+    const item = parsed!.items[0]
+    expect(item.title).toBe('Claude Safety & Alignment Report')
+    expect(item.excerpt).toBe('Extended clean excerpt with rich details from the official article.')
+    expect(item.highlights).toEqual(['Point one & details', 'Point two verified'])
+    expect(item.extraction_layer).toBe('scraper:css+article')
+    expect(item.source_origin?.country_code).toBe('US')
+    expect(item.mentioned_countries?.[0].country_code).toBe('UA')
+  })
+
   it('discards items with javascript: or non-https URLs while keeping valid sibling items', () => {
     const mixedPayload = {
       schema_version: '1.0',

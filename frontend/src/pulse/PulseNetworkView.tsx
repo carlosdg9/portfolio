@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { Language } from '../lib/language'
 import type { Theme } from '../lib/theme-context'
 import {
+  getItemCountryCodes,
   isSafeHttpsUrl,
   type RadarHealthStatus,
   type RadarItem,
@@ -14,11 +15,11 @@ import {
   METHOD_META,
   PULSE_ARCHITECTURE_STAGES,
   PULSE_COPY,
-  PULSE_EDGE_HUB,
   PULSE_SOURCE_NODES,
-  formatPulseTime,
-  getCategoryBadgeClass,
-  getCategoryLabel,
+  buildGlobePoints,
+  formatCountryDisplayName,
+  formatPulseRelativeTime,
+  type GlobeCountryPoint,
 } from './pulseData'
 
 const PulseGlobe = lazy(() => import('./PulseGlobe'))
@@ -28,6 +29,9 @@ export interface PulseNetworkViewProps {
   theme: Theme
   items: RadarItem[]
   health: RadarPipelineHealth | null
+  activeCountryFilter: string | null
+  onFilterCountry: (countryCode: string | null, switchToFeed?: boolean) => void
+  onOpenItem: (item: RadarItem) => void
 }
 
 function statusPillClasses(status: RadarHealthStatus | undefined): string {
@@ -51,13 +55,30 @@ export default function PulseNetworkView({
   theme,
   items,
   health,
+  activeCountryFilter,
+  onFilterCountry,
+  onOpenItem,
 }: PulseNetworkViewProps) {
   const copy = PULSE_COPY[lang]
   const stages = PULSE_ARCHITECTURE_STAGES[lang]
 
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('openai-news')
+  const globePoints = useMemo(() => buildGlobePoints(items, health, lang), [items, health, lang])
+
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null)
   const [flattenMap, setFlattenMap] = useState<boolean>(false)
   const [activeStageId, setActiveStageId] = useState<string>(stages[0].id)
+
+  const effectiveSelectedPoint = useMemo<GlobeCountryPoint | null>(() => {
+    if (selectedPointId) {
+      const exact = globePoints.find((p) => p.id === selectedPointId)
+      if (exact) return exact
+    }
+    if (activeCountryFilter) {
+      const byCountry = globePoints.find((p) => p.countryCode === activeCountryFilter)
+      if (byCountry) return byCountry
+    }
+    return globePoints[0] ?? null
+  }, [globePoints, selectedPointId, activeCountryFilter])
 
   const healthById = useMemo(() => {
     const map = new Map<string, RadarSourceHealth>()
@@ -68,21 +89,53 @@ export default function PulseNetworkView({
     return map
   }, [health])
 
-  const selectedSourceNode = useMemo(
-    () => PULSE_SOURCE_NODES.find((node) => node.sourceId === selectedNodeId) ?? null,
-    [selectedNodeId],
-  )
+  const linkedSources = useMemo(() => {
+    if (!effectiveSelectedPoint) return []
+    return effectiveSelectedPoint.sourceIds
+      .map((id) => {
+        const meta = PULSE_SOURCE_NODES.find((n) => n.sourceId === id)
+        const h = healthById.get(id)
+        return {
+          id,
+          name: h?.source_name ?? meta?.sourceName ?? id,
+          shortLabel: meta?.shortLabel ?? id,
+          method: h?.ingestion_method ?? meta?.defaultMethod ?? 'RSS',
+          status: h?.status ?? ('OK' as RadarHealthStatus),
+          latencyMs: h?.latency_ms ?? null,
+          fallbackLevel: h?.fallback_level ?? 1,
+          itemsCount: h?.items_count ?? 0,
+          role: meta?.role[lang] ?? '',
+        }
+      })
+  }, [effectiveSelectedPoint, healthById, lang])
 
-  const selectedHealth = selectedSourceNode
-    ? healthById.get(selectedSourceNode.sourceId) ?? null
-    : null
+  const linkedRecentItems = useMemo(() => {
+    if (!effectiveSelectedPoint) return []
+    const sourceIdSet = new Set(effectiveSelectedPoint.sourceIds)
+    const sourceNameSet = new Set(linkedSources.map((s) => s.name.toLowerCase()))
 
-  const nodeRecentItems = useMemo(() => {
-    if (!selectedSourceNode) return items.slice(0, 3)
     return items
-      .filter((item) => item.source.toLowerCase() === selectedSourceNode.sourceName.toLowerCase())
-      .slice(0, 3)
-  }, [items, selectedSourceNode])
+      .filter((item) => {
+        if (effectiveSelectedPoint.kind === 'mentioned') {
+          return (item.mentioned_countries ?? []).some(
+            (c) => c.country_code === effectiveSelectedPoint.countryCode,
+          )
+        }
+        if (item.source_id && sourceIdSet.has(item.source_id)) return true
+        if (sourceNameSet.has(item.source.toLowerCase())) return true
+        return getItemCountryCodes(item).includes(effectiveSelectedPoint.countryCode)
+      })
+      .slice(0, 4)
+  }, [effectiveSelectedPoint, items, linkedSources])
+
+  const originCount = useMemo(
+    () => globePoints.filter((p) => p.kind === 'origin' || p.kind === 'both').length,
+    [globePoints],
+  )
+  const mentionedCount = useMemo(
+    () => globePoints.filter((p) => p.kind === 'mentioned' || p.kind === 'both').length,
+    [globePoints],
+  )
 
   const activeStage = stages.find((stage) => stage.id === activeStageId) ?? stages[0]
 
@@ -91,9 +144,13 @@ export default function PulseNetworkView({
     return health.sources.filter((s) => s.status === 'OK').length
   }, [health])
 
+  function handleSelectPoint(point: GlobeCountryPoint) {
+    setSelectedPointId(point.id)
+  }
+
   return (
     <div className="space-y-6">
-      {/* 1. Interactive 3D Networking Planet + Live Source Telemetry Inspector */}
+      {/* 1. Interactive 3D Planet (Points Only, Zero Arcs) + Country/Source Inspector */}
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface/65 px-5 py-3.5">
           <div>
@@ -103,43 +160,60 @@ export default function PulseNetworkView({
             <p className="mt-0.5 text-xs text-muted-foreground">{copy.globeSubtitle}</p>
           </div>
 
-          {/* 3D Globe <-> 2D Flat Map morph switcher */}
-          <div
-            role="group"
-            aria-label="Projection mode"
-            className="flex items-center rounded-lg border border-line bg-background p-0.5 font-mono text-xs"
-          >
-            <button
-              type="button"
-              aria-pressed={!flattenMap}
-              onClick={() => setFlattenMap(false)}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
-                !flattenMap
-                  ? 'bg-foreground font-medium text-background'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {activeCountryFilter && (
+              <button
+                type="button"
+                onClick={() => onFilterCountry(null, false)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/12 px-2.5 py-1 font-mono text-xs font-medium text-sky-800 transition-colors hover:bg-sky-500/20 dark:text-sky-300"
+              >
+                <span>
+                  {copy.globeFilterActive(
+                    formatCountryDisplayName(activeCountryFilter, lang, activeCountryFilter),
+                  )}
+                </span>
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
+
+            {/* 3D Globe <-> 2D Flat Map morph switcher */}
+            <div
+              role="group"
+              aria-label={copy.projectionModeAria}
+              className="flex items-center rounded-lg border border-line bg-background p-0.5 font-mono text-xs"
             >
-              {copy.view3d}
-            </button>
-            <button
-              type="button"
-              aria-pressed={flattenMap}
-              onClick={() => setFlattenMap(true)}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
-                flattenMap
-                  ? 'bg-foreground font-medium text-background'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {copy.view2d}
-            </button>
+              <button
+                type="button"
+                aria-pressed={!flattenMap}
+                onClick={() => setFlattenMap(false)}
+                className={`rounded-md px-2.5 py-1 transition-colors ${
+                  !flattenMap
+                    ? 'bg-foreground font-medium text-background'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {copy.view3d}
+              </button>
+              <button
+                type="button"
+                aria-pressed={flattenMap}
+                onClick={() => setFlattenMap(true)}
+                className={`rounded-md px-2.5 py-1 transition-colors ${
+                  flattenMap
+                    ? 'bg-foreground font-medium text-background'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {copy.view2d}
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="grid divide-y divide-line lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-          {/* Left column: WebGL Globe + Tactile Node Matrix */}
+          {/* Left column: WebGL Globe + Translated Legend + Point Matrix */}
           <div className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
-            <div className="relative flex items-center justify-center py-2">
+            <div className="relative flex flex-col items-center justify-center gap-3 py-1">
               <Suspense
                 fallback={
                   <div className="aspect-square w-full max-w-[420px] animate-pulse rounded-full border border-dashed border-line bg-surface/50" />
@@ -147,56 +221,77 @@ export default function PulseNetworkView({
               >
                 <PulseGlobe
                   theme={theme}
-                  selectedNodeId={selectedNodeId}
+                  lang={lang}
+                  points={globePoints}
+                  selectedPointId={effectiveSelectedPoint?.id ?? null}
+                  activeCountryFilter={activeCountryFilter}
                   flatten={flattenMap}
-                  healthById={healthById}
                   ariaLabel={copy.globeTitle}
+                  onSelectPoint={handleSelectPoint}
+                  onFilterCountry={(code) => onFilterCountry(code, true)}
                 />
               </Suspense>
+
+              {/* Translated Color Legend */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-xl border border-line bg-surface/55 px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span>{copy.globeLegendOrigin}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />
+                  <span>{copy.globeLegendMentioned}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-indigo-500" aria-hidden="true" />
+                  <span>{copy.globeLegendBoth}</span>
+                </span>
+              </div>
             </div>
 
-            {/* Tactile Node Selector (works effortlessly on mobile touch & desktop) */}
-            <div className="mt-3 space-y-2 border-t border-dashed border-line pt-3.5">
-              <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-                <span>{copy.selectNodePrompt}</span>
-                <span>{copy.statsSourcesOk(totalHealthy, PULSE_SOURCE_NODES.length)}</span>
+            {/* Interactive Country & Source Hub Selector */}
+            <div className="mt-4 space-y-2 border-t border-dashed border-line pt-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                <span>{copy.globeSelectPointPrompt}</span>
+                <span>
+                  {copy.globeAllCountriesCount(originCount, mentionedCount)} ·{' '}
+                  {copy.statsSourcesOk(totalHealthy, PULSE_SOURCE_NODES.length)}
+                </span>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  aria-pressed={selectedNodeId === PULSE_EDGE_HUB.id}
-                  onClick={() => setSelectedNodeId(PULSE_EDGE_HUB.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
-                    selectedNodeId === PULSE_EDGE_HUB.id
-                      ? 'border-foreground bg-foreground text-background'
-                      : 'border-violet-500/30 bg-violet-500/10 text-violet-800 hover:bg-violet-500/15 dark:text-violet-300'
-                  }`}
-                >
-                  <span className="size-1.5 rounded-full bg-violet-500 dark:bg-violet-300" />
-                  <span>{PULSE_EDGE_HUB.domain}</span>
-                </button>
-
-                {PULSE_SOURCE_NODES.map((node) => {
-                  const nodeHealth = healthById.get(node.sourceId)
-                  const isSelected = selectedNodeId === node.sourceId
+                {globePoints.map((point) => {
+                  const isSelected = effectiveSelectedPoint?.id === point.id
+                  const countryName = formatCountryDisplayName(
+                    point.countryCode,
+                    lang,
+                    point.label,
+                  )
+                  const dotClass =
+                    point.kind === 'mentioned'
+                      ? 'bg-amber-500'
+                      : point.kind === 'both'
+                        ? 'bg-indigo-500'
+                        : statusDotClasses(point.worstStatus)
                   return (
                     <button
-                      key={node.sourceId}
+                      key={point.id}
                       type="button"
                       aria-pressed={isSelected}
-                      onClick={() => setSelectedNodeId(node.sourceId)}
+                      onClick={() => handleSelectPoint(point)}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
                         isSelected
                           ? 'border-foreground bg-foreground text-background'
                           : 'border-line bg-surface/60 text-muted-foreground hover:bg-surface hover:text-foreground'
                       }`}
                     >
-                      <span
-                        className={`size-1.5 rounded-full ${statusDotClasses(nodeHealth?.status)}`}
-                        aria-hidden="true"
-                      />
-                      <span>{node.shortLabel}</span>
+                      <span className={`size-1.5 rounded-full ${dotClass}`} aria-hidden="true" />
+                      <span>
+                        {point.kind === 'mentioned'
+                          ? countryName
+                          : `${point.label} (${point.countryCode})`}
+                      </span>
+                      <span className="opacity-70">· {point.newsCount}</span>
                     </button>
                   )
                 })}
@@ -204,12 +299,12 @@ export default function PulseNetworkView({
             </div>
           </div>
 
-          {/* Right column: Live Node Telemetry Dossier */}
+          {/* Right column: Selected Country / Hub Telemetry Dossier */}
           <div className="flex flex-col justify-between p-5 lg:col-span-5">
             <AnimatePresence mode="wait">
-              {selectedSourceNode ? (
+              {effectiveSelectedPoint && (
                 <motion.div
-                  key={selectedSourceNode.sourceId}
+                  key={effectiveSelectedPoint.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -219,157 +314,147 @@ export default function PulseNetworkView({
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${getCategoryBadgeClass(selectedSourceNode.category)}`}
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                          effectiveSelectedPoint.kind === 'mentioned'
+                            ? 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                            : effectiveSelectedPoint.kind === 'both'
+                              ? 'border-indigo-500/35 bg-indigo-500/12 text-indigo-800 dark:text-indigo-300'
+                              : 'border-emerald-500/35 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                        }`}
                       >
-                        {getCategoryLabel(selectedSourceNode.category, lang)}
+                        {effectiveSelectedPoint.kind === 'mentioned'
+                          ? copy.globeMentionedBadge
+                          : effectiveSelectedPoint.kind === 'both'
+                            ? copy.globeBothBadge
+                            : copy.globeOriginBadge}
                       </span>
 
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${statusPillClasses(selectedHealth?.status)}`}
-                      >
+                      {effectiveSelectedPoint.sourceIds.length > 0 && (
                         <span
-                          className={`size-1.5 rounded-full ${statusDotClasses(selectedHealth?.status)}`}
-                          aria-hidden="true"
-                        />
-                        <span>{copy.statusNames[selectedHealth?.status ?? 'OK']}</span>
-                      </span>
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${statusPillClasses(effectiveSelectedPoint.worstStatus)}`}
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${statusDotClasses(effectiveSelectedPoint.worstStatus)}`}
+                            aria-hidden="true"
+                          />
+                          <span>{copy.statusNames[effectiveSelectedPoint.worstStatus]}</span>
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="text-base font-semibold text-foreground">
-                      {selectedSourceNode.sourceName}
+                      {formatCountryDisplayName(
+                        effectiveSelectedPoint.countryCode,
+                        lang,
+                        effectiveSelectedPoint.label,
+                      )}
                     </h3>
                     <p className="font-mono text-xs text-muted-foreground">
-                      {selectedSourceNode.city[lang]} ·{' '}
-                      {selectedSourceNode.coordinates[0].toFixed(2)}°,{' '}
-                      {selectedSourceNode.coordinates[1].toFixed(2)}°
+                      {effectiveSelectedPoint.label} ·{' '}
+                      {effectiveSelectedPoint.coordinates[0].toFixed(2)}°,{' '}
+                      {effectiveSelectedPoint.coordinates[1].toFixed(2)}°
                     </p>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {selectedSourceNode.role[lang]}
-                  </p>
+                  {/* Quick filter CTA for this country */}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onFilterCountry(effectiveSelectedPoint.countryCode, true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 font-mono text-xs font-medium text-background transition-opacity hover:opacity-90"
+                    >
+                      <span>
+                        {copy.globeFilterByCountry(
+                          formatCountryDisplayName(
+                            effectiveSelectedPoint.countryCode,
+                            lang,
+                            effectiveSelectedPoint.label,
+                          ),
+                        )}
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </button>
 
-                  {/* Live Telemetry Grid from health.json */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {copy.latencyLabel}
-                      </span>
-                      <span className="mt-1 block font-mono text-base font-semibold text-foreground">
-                        {selectedHealth?.latency_ms != null
-                          ? `${Math.round(selectedHealth.latency_ms)} ms`
-                          : 'Edge cached'}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {copy.methodLabel}
-                      </span>
-                      <span className="mt-1 block font-mono text-sm font-semibold text-foreground">
-                        {
-                          METHOD_META[
-                            selectedHealth?.ingestion_method ?? selectedSourceNode.defaultMethod
-                          ].label[lang]
-                        }
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {copy.itemsCapturedLabel}
-                      </span>
-                      <span className="mt-1 block font-mono text-base font-semibold text-foreground">
-                        {selectedHealth?.items_count ?? nodeRecentItems.length}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {copy.fallbackLabel}
-                      </span>
-                      <span className="mt-1 block font-mono text-base font-semibold text-foreground">
-                        Tier {selectedHealth?.fallback_level ?? 1}/3
-                      </span>
-                    </div>
+                    {activeCountryFilter && (
+                      <button
+                        type="button"
+                        onClick={() => onFilterCountry(null, false)}
+                        className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-foreground hover:bg-muted"
+                      >
+                        {copy.clearCountryFilter}
+                      </button>
+                    )}
                   </div>
 
-                  {/* Latest captured headlines from this exact node */}
+                  {/* Linked Official Sources at this hub */}
+                  {linkedSources.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="font-mono text-[11px] font-medium text-muted-foreground">
+                        {copy.globeSourcesLinked(linkedSources.length)}
+                      </h4>
+                      <div className="space-y-2">
+                        {linkedSources.map((src) => (
+                          <div
+                            key={src.id}
+                            className="rounded-xl border border-line bg-surface/50 p-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-foreground">
+                                {src.name}
+                              </span>
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                                <span
+                                  className={`size-1.5 rounded-full ${statusDotClasses(src.status)}`}
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {METHOD_META[src.method].label[lang]}
+                                  {src.latencyMs != null ? ` · ${Math.round(src.latencyMs)} ms` : ''}
+                                </span>
+                              </span>
+                            </div>
+                            {src.role && (
+                              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                {src.role}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Latest stories linked to this country/hub */}
                   <div className="space-y-2 border-t border-dashed border-line pt-3.5">
                     <h4 className="font-mono text-[11px] font-medium text-muted-foreground">
-                      {copy.latestFromNode}
+                      {copy.latestFromNode} ({effectiveSelectedPoint.newsCount})
                     </h4>
 
-                    {nodeRecentItems.length === 0 ? (
+                    {linkedRecentItems.length === 0 ? (
                       <p className="text-xs text-muted-foreground">{copy.noRecentFromNode}</p>
                     ) : (
                       <ul className="space-y-2">
-                        {nodeRecentItems.map((item) => {
+                        {linkedRecentItems.map((item) => {
                           if (!isSafeHttpsUrl(item.url)) return null
                           return (
                             <li key={item.id}>
-                              <a
-                                href={item.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group block rounded-xl border border-line bg-background p-2.5 transition-colors hover:bg-surface/60"
+                              <button
+                                type="button"
+                                onClick={() => onOpenItem(item)}
+                                className="group w-full rounded-xl border border-line bg-background p-2.5 text-left transition-colors hover:bg-surface/60"
                               >
                                 <p className="line-clamp-2 text-xs font-medium text-foreground group-hover:underline">
                                   {item.title}
                                 </p>
                                 <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
-                                  {formatPulseTime(item.published_at, lang)} · HTTPS verified
+                                  {item.source} · {formatPulseRelativeTime(item.published_at, lang)}
                                 </span>
-                              </a>
+                              </button>
                             </li>
                           )
                         })}
                       </ul>
                     )}
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={PULSE_EDGE_HUB.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.16 }}
-                  className="space-y-4"
-                >
-                  <div className="space-y-1.5">
-                    <span className="inline-flex items-center rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-violet-800 dark:text-violet-300">
-                      {copy.edgeHubBadge}
-                    </span>
-                    <h3 className="text-base font-semibold text-foreground">
-                      {PULSE_EDGE_HUB.label}
-                    </h3>
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {PULSE_EDGE_HUB.city[lang]} · https://{PULSE_EDGE_HUB.domain}
-                    </p>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {copy.edgeHubRole}
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        Edge Cache
-                      </span>
-                      <span className="mt-1 block font-mono text-sm font-semibold text-foreground">
-                        CF-Cache: HIT
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-line bg-surface/50 p-3">
-                      <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                        WAF Policy
-                      </span>
-                      <span className="mt-1 block font-mono text-sm font-semibold text-foreground">
-                        JSON Allowlist
-                      </span>
-                    </div>
                   </div>
                 </motion.div>
               )}

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import type { Language } from '../lib/language'
 import {
+  getItemCountryCodes,
   isSafeHttpsUrl,
   selectCuratedHighlights,
   type RadarArchiveMonthEntry,
@@ -14,8 +15,10 @@ import {
   METHOD_META,
   PULSE_COPY,
   SEVERITY_META,
+  formatCountryDisplayName,
   formatPulseDay,
   formatPulseMonth,
+  formatPulseRelativeTime,
   formatPulseTime,
   getCategoryBadgeClass,
   getCategoryLabel,
@@ -32,6 +35,9 @@ export interface PulseFeedViewProps {
   loadedMonths: Record<string, boolean>
   loadingMonth: string | null
   onLoadMonth: (month: string) => void
+  selectedCountry: string | null
+  onSelectCountry: (countryCode: string | null) => void
+  onOpenItem: (item: RadarItem) => void
 }
 
 const FILTERABLE_SEVERITIES: RadarSeverity[] = ['CRITICAL', 'HIGH', 'INFO']
@@ -47,6 +53,9 @@ export default function PulseFeedView({
   loadedMonths,
   loadingMonth,
   onLoadMonth,
+  selectedCountry,
+  onSelectCountry,
+  onOpenItem,
 }: PulseFeedViewProps) {
   const copy = PULSE_COPY[lang]
 
@@ -71,19 +80,46 @@ export default function PulseFeedView({
     })
   }, [items])
 
+  const availableCountries = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const item of items) {
+      for (const code of getItemCountryCodes(item)) {
+        counts.set(code, (counts.get(code) ?? 0) + 1)
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([code, count]) => ({ code, count }))
+  }, [items])
+
   const filteredItems = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase()
     return items.filter((item) => {
       if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false
       if (selectedSeverity !== 'ALL' && item.severity !== selectedSeverity) return false
       if (selectedMethod !== 'ALL' && item.ingestion_method !== selectedMethod) return false
+      if (selectedCountry && !getItemCountryCodes(item).includes(selectedCountry)) return false
       if (!q) return true
 
+      const countryLabels = (item.mentioned_countries ?? [])
+        .map((c) => `${c.country_code} ${c.label} ${formatCountryDisplayName(c.country_code, lang, c.label)}`)
+        .join(' ')
+      const originLabel = item.source_origin
+        ? `${item.source_origin.country_code} ${item.source_origin.label} ${formatCountryDisplayName(item.source_origin.country_code, lang, item.source_origin.label)}`
+        : ''
       const haystack =
-        `${item.title} ${item.summary} ${item.source} ${item.category} ${item.tags.join(' ')}`.toLowerCase()
+        `${item.title} ${item.summary} ${item.excerpt ?? ''} ${item.source} ${item.category} ${item.tags.join(' ')} ${countryLabels} ${originLabel}`.toLowerCase()
       return haystack.includes(q)
     })
-  }, [items, deferredSearch, selectedCategory, selectedSeverity, selectedMethod])
+  }, [
+    items,
+    deferredSearch,
+    selectedCategory,
+    selectedSeverity,
+    selectedMethod,
+    selectedCountry,
+    lang,
+  ])
 
   const dayGroups = useMemo(() => groupPulseItemsByDay(filteredItems), [filteredItems])
 
@@ -91,7 +127,8 @@ export default function PulseFeedView({
     searchQuery.trim().length > 0 ||
     selectedCategory !== 'ALL' ||
     selectedSeverity !== 'ALL' ||
-    selectedMethod !== 'ALL'
+    selectedMethod !== 'ALL' ||
+    selectedCountry !== null
 
   const activeExplainers = useMemo(() => {
     const lines: string[] = []
@@ -110,14 +147,18 @@ export default function PulseFeedView({
         `${METHOD_META[selectedMethod].label[lang]}: ${METHOD_META[selectedMethod].explainer[lang]}`,
       )
     }
+    if (selectedCountry) {
+      lines.push(copy.globeFilterActive(formatCountryDisplayName(selectedCountry, lang, selectedCountry)))
+    }
     return lines
-  }, [lang, selectedCategory, selectedSeverity, selectedMethod])
+  }, [lang, selectedCategory, selectedSeverity, selectedMethod, selectedCountry, copy])
 
   function resetFilters() {
     setSearchQuery('')
     setSelectedCategory('ALL')
     setSelectedSeverity('ALL')
     setSelectedMethod('ALL')
+    onSelectCountry(null)
   }
 
   if (isLoading) {
@@ -156,12 +197,12 @@ export default function PulseFeedView({
 
   return (
     <div className="space-y-6">
-      {/* 1. Editorial Bento Highlights — Top 3 diverse signals */}
+      {/* 1. Editorial Bento Highlights — Top 3 diverse stories */}
       {!hasActiveFilters && highlights.length > 0 && (
-        <section aria-labelledby="pulse-highlights-heading" className="space-y-3">
+        <section aria-labelledby="tech-highlights-heading" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
             <h2
-              id="pulse-highlights-heading"
+              id="tech-highlights-heading"
               className="text-sm font-semibold tracking-tight text-foreground sm:text-base"
             >
               {copy.highlightsTitle}
@@ -175,14 +216,13 @@ export default function PulseFeedView({
               const catBadge = getCategoryBadgeClass(item.category)
               const sevMeta = SEVERITY_META[item.severity]
               return (
-                <a
+                <button
                   key={item.id}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-2xl border border-line bg-background p-4 shadow-2xs transition-colors hover:border-foreground/25 hover:bg-surface/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+                  type="button"
+                  onClick={() => onOpenItem(item)}
+                  className="group flex flex-col justify-between rounded-2xl border border-line bg-background p-4 text-left shadow-2xs transition-colors hover:border-foreground/25 hover:bg-surface/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
                 >
-                  <div className="space-y-2.5">
+                  <div className="w-full space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${catBadge}`}
@@ -203,30 +243,21 @@ export default function PulseFeedView({
                       {item.title}
                     </h3>
 
-                    {item.summary && (
+                    {(item.summary || item.excerpt) && (
                       <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                        {item.summary}
+                        {item.summary || item.excerpt}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2.5 font-mono text-[11px] text-muted-foreground">
+                  <div className="mt-4 flex w-full items-center justify-between gap-2 border-t border-dashed border-line pt-2.5 font-mono text-[11px] text-muted-foreground">
                     <span className="truncate">{item.source}</span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-foreground/80">
-                      <span>{formatPulseTime(item.published_at, lang)}</span>
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
-                      </svg>
+                      <span>{formatPulseRelativeTime(item.published_at, lang)}</span>
+                      <span aria-hidden="true">→</span>
                     </span>
                   </div>
-                </a>
+                </button>
               )
             })}
           </div>
@@ -262,7 +293,7 @@ export default function PulseFeedView({
             {/* Topic filter */}
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.filterCategory}>
               <span className="mr-1 min-w-18 font-mono text-[11px] font-medium text-muted-foreground">
-                {copy.filterCategory}:
+                {copy.filterCategory}
               </span>
               <button
                 type="button"
@@ -293,11 +324,11 @@ export default function PulseFeedView({
               ))}
             </div>
 
-            {/* Impact & Method filters */}
+            {/* Priority & Extraction Method filters */}
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.filterSeverity}>
                 <span className="mr-1 min-w-18 font-mono text-[11px] font-medium text-muted-foreground">
-                  {copy.filterSeverity}:
+                  {copy.filterSeverity}
                 </span>
                 <button
                   type="button"
@@ -334,7 +365,7 @@ export default function PulseFeedView({
 
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.filterMethod}>
                 <span className="mr-1 min-w-18 font-mono text-[11px] font-medium text-muted-foreground sm:min-w-0">
-                  {copy.filterMethod}:
+                  {copy.filterMethod}
                 </span>
                 <button
                   type="button"
@@ -365,6 +396,42 @@ export default function PulseFeedView({
                 ))}
               </div>
             </div>
+
+            {/* Country filter strip when geographic metadata is available */}
+            {availableCountries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.filterCountry}>
+                <span className="mr-1 min-w-18 font-mono text-[11px] font-medium text-muted-foreground">
+                  {copy.filterCountry}
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={selectedCountry === null}
+                  onClick={() => onSelectCountry(null)}
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
+                    selectedCountry === null
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-line bg-surface/60 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {copy.allMasc}
+                </button>
+                {availableCountries.map(({ code, count }) => (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-pressed={selectedCountry === code}
+                    onClick={() => onSelectCountry(selectedCountry === code ? null : code)}
+                    className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
+                      selectedCountry === code
+                        ? 'border-foreground bg-foreground text-background'
+                        : 'border-line bg-surface/60 text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {formatCountryDisplayName(code, lang, code)} ({count})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Dynamic Human Filter Explanation Box */}
@@ -427,6 +494,7 @@ export default function PulseFeedView({
                   if (!isSafeHttpsUrl(item.url)) return null
                   const catBadge = getCategoryBadgeClass(item.category)
                   const sevMeta = SEVERITY_META[item.severity]
+                  const countries = item.mentioned_countries ?? []
                   return (
                     <article
                       key={item.id}
@@ -453,55 +521,65 @@ export default function PulseFeedView({
                           {METHOD_META[item.ingestion_method].label[lang]}
                         </span>
 
+                        {countries.slice(0, 2).map((c) => (
+                          <span
+                            key={c.country_code}
+                            className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-300"
+                          >
+                            {formatCountryDisplayName(c.country_code, lang, c.label)}
+                          </span>
+                        ))}
+
                         <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                          {formatPulseRelativeTime(item.published_at, lang)} ·{' '}
                           {formatPulseTime(item.published_at, lang)}
                         </span>
                       </div>
 
                       <h4 className="mt-2 text-sm font-semibold leading-snug text-foreground sm:text-[15px]">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-baseline gap-1.5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+                        <button
+                          type="button"
+                          onClick={() => onOpenItem(item)}
+                          className="inline-flex items-baseline gap-1.5 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
                         >
                           <span>{item.title}</span>
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground"
-                            aria-hidden="true"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M7 7h10v10" />
-                          </svg>
-                        </a>
+                        </button>
                       </h4>
 
-                      {item.summary && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                          {item.summary}
+                      {(item.summary || item.excerpt) && (
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                          {item.summary || item.excerpt}
                         </p>
                       )}
 
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                        <span className="font-medium text-foreground/80">{item.source}</span>
-                        {item.tags.length > 0 && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {item.tags.map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                                >
-                                  #{tag}
-                                </span>
-                              ))}
-                            </div>
-                          </>
-                        )}
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-foreground/80">{item.source}</span>
+                          {item.tags.length > 0 && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <div className="flex flex-wrap gap-1.5">
+                                {item.tags.map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                                  >
+                                    #{tag}
+                                  </span>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onOpenItem(item)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-surface/70 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+                        >
+                          <span>{copy.quickViewHint}</span>
+                          <span aria-hidden="true">→</span>
+                        </button>
                       </div>
                     </article>
                   )

@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from '../lib/language'
-import { useTheme } from '../lib/theme-context'
+import LanguageSwitcher from '../components/LanguageSwitcher'
+import ThemeToggleButton from '../components/ThemeToggleButton'
 import { Panel } from '../components/Panel'
 import Footer from '../components/Footer'
 import {
-  CV_INTERACTIVE,
+  getCvInteractive,
   accentTextClass,
   type CvSheetDossier,
   type CvStackTab,
@@ -75,10 +76,9 @@ function useLongPress(onLongPress: () => void, delayMs = 360) {
 }
 
 function CvPage() {
-  const { theme, toggleTheme } = useTheme()
-  const { lang, setLang, t } = useLanguage()
-  const cv = CV_INTERACTIVE[lang]
-  const learnHref = lang === 'en' ? 'https://learn.carlosdiaz.pro/en/' : 'https://learn.carlosdiaz.pro/'
+  const { lang, t } = useLanguage()
+  const cv = getCvInteractive(lang)
+  const learnHref = lang === 'es' ? 'https://learn.carlosdiaz.pro/' : 'https://learn.carlosdiaz.pro/en/'
 
   const [copied, setCopied] = useState(false)
   const [activeModuleId, setActiveModuleId] = useState<string>('aws')
@@ -133,6 +133,15 @@ function CvPage() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/tech-news"
+              aria-label={t.nav.techNewsAria}
+              className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface/70 px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted sm:inline-flex"
+            >
+              <span className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
+              <span>{t.nav.techNews}</span>
+            </Link>
+
             <a
               href={learnHref}
               aria-label={t.nav.learnAria}
@@ -146,55 +155,8 @@ function CvPage() {
 
             <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
 
-            <div
-              role="group"
-              aria-label={t.nav.toggleLanguage}
-              className="flex h-10 items-center rounded-xl border border-line bg-surface p-1 font-mono text-xs sm:h-8 sm:rounded-lg sm:p-0.5 sm:text-[11px]"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('es')}
-                aria-pressed={lang === 'es'}
-                className={`flex h-full min-w-10 touch-manipulation items-center justify-center rounded-lg px-2.5 transition-colors sm:min-w-8 sm:rounded-md sm:px-2 ${
-                  lang === 'es'
-                    ? 'bg-background font-medium text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                ES
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                aria-pressed={lang === 'en'}
-                className={`flex h-full min-w-10 touch-manipulation items-center justify-center rounded-lg px-2.5 transition-colors sm:min-w-8 sm:rounded-md sm:px-2 ${
-                  lang === 'en'
-                    ? 'bg-background font-medium text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                EN
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={t.nav.toggleTheme}
-              title={t.nav.toggleTheme}
-              className="flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-line bg-surface text-foreground transition-colors hover:bg-muted sm:size-8 sm:rounded-lg"
-            >
-              {theme === 'dark' ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4.5 sm:size-4">
-                  <circle cx="12" cy="12" r="4" />
-                  <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-4.5 sm:size-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
-                </svg>
-              )}
-            </button>
+            <LanguageSwitcher />
+            <ThemeToggleButton />
           </div>
         </div>
       </header>

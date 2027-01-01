@@ -1,18 +1,28 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { LanguageContext, type Language, type Translations } from './language'
+import {
+  LanguageContext,
+  SUPPORTED_LANGUAGES,
+  isSupportedLanguage,
+  type Language,
+  type Translations,
+} from './language'
 
 const dictionary: Record<Language, Translations> = {
   es: {
     nav: {
+      primaryNavAria: 'Navegación principal',
       about: 'Sobre mí',
       projects: 'Proyectos',
+      techNews: 'Novedades Tech',
+      techNewsAria: 'Abrir Novedades Tech: noticias de tecnología, IA y ciberseguridad',
       contact: 'Contacto',
       cv: 'CV',
       cvAria: 'Ver currículum técnico',
       learn: 'Learn',
       learnAria: 'Abrir documentación técnica en learn.carlosdiaz.pro',
-      toggleTheme: 'Cambiar tema claro u oscuro',
-      toggleLanguage: 'Switch to English',
+      toggleTheme: 'Cambiar entre tema claro y oscuro',
+      toggleLanguage: 'Cambiar idioma',
+      selectLanguageAria: 'Seleccionar idioma de la web',
       homeAria: 'Ir al inicio',
     },
     hero: {
@@ -38,13 +48,13 @@ const dictionary: Record<Language, Translations> = {
       cvCta: 'Ver CV',
     },
     intelBanner: {
-      regionLabel: 'Últimas alertas y novedades técnicas del radar',
-      badge: 'Radar',
-      loading: 'Cargando radar técnico...',
-      previousItem: 'Elemento anterior del radar',
-      nextItem: 'Siguiente elemento del radar',
-      viewAll: 'Ver pulse',
-      viewAllAria: 'Abrir monitor completo CD / pulse',
+      regionLabel: 'Últimas noticias oficiales de tecnología, IA y ciberseguridad',
+      badge: 'Tech News',
+      loading: 'Cargando últimas novedades tech...',
+      previousItem: 'Noticia anterior',
+      nextItem: 'Siguiente noticia',
+      viewAll: 'Novedades Tech',
+      viewAllAria: 'Abrir Novedades Tech con todas las noticias',
     },
     about: {
       title: 'Sobre mí',
@@ -89,15 +99,19 @@ const dictionary: Record<Language, Translations> = {
   },
   en: {
     nav: {
+      primaryNavAria: 'Primary navigation',
       about: 'About',
       projects: 'Projects',
+      techNews: "What's New in Tech",
+      techNewsAria: "Open What's New in Tech: official updates in Tech, AI & Cybersecurity",
       contact: 'Contact',
       cv: 'CV',
       cvAria: 'View technical resume',
       learn: 'Learn',
       learnAria: 'Open technical docs at learn.carlosdiaz.pro',
-      toggleTheme: 'Toggle light or dark theme',
-      toggleLanguage: 'Cambiar a español',
+      toggleTheme: 'Switch light or dark theme',
+      toggleLanguage: 'Change language',
+      selectLanguageAria: 'Select website language',
       homeAria: 'Go to top',
     },
     hero: {
@@ -123,13 +137,13 @@ const dictionary: Record<Language, Translations> = {
       cvCta: 'Open CV',
     },
     intelBanner: {
-      regionLabel: 'Latest technical intelligence radar alerts',
-      badge: 'Radar',
-      loading: 'Loading technical radar...',
-      previousItem: 'Previous radar item',
-      nextItem: 'Next radar item',
-      viewAll: 'Open pulse',
-      viewAllAria: 'Open full CD / pulse monitor',
+      regionLabel: 'Latest official updates in Tech, AI and Cybersecurity',
+      badge: 'Tech News',
+      loading: "Loading What's New in Tech...",
+      previousItem: 'Previous update',
+      nextItem: 'Next update',
+      viewAll: "What's New in Tech",
+      viewAllAria: "Open What's New in Tech full feed",
     },
     about: {
       title: 'About',
@@ -172,12 +186,368 @@ const dictionary: Record<Language, Translations> = {
       rights: 'Carlos Díaz',
     },
   },
+  pl: {
+    nav: {
+      primaryNavAria: 'Nawigacja główna',
+      about: 'O mnie',
+      projects: 'Projekty',
+      techNews: 'Nowości Tech',
+      techNewsAria: 'Otwórz Nowości Tech: najnowsze informacje ze świata technologii, AI i cyberbezpieczeństwa',
+      contact: 'Kontakt',
+      cv: 'CV',
+      cvAria: 'Zobacz CV techniczne',
+      learn: 'Learn',
+      learnAria: 'Otwórz dokumentację techniczną w learn.carlosdiaz.pro',
+      toggleTheme: 'Przełącz motyw jasny lub ciemny',
+      toggleLanguage: 'Zmień język',
+      selectLanguageAria: 'Wybierz język strony',
+      homeAria: 'Wróć na górę',
+    },
+    hero: {
+      badge: 'Dostępny',
+      highlights: [
+        { icon: 'verified', text: 'Tworzenie aplikacji webowych full-stack.' },
+        { icon: 'cloud', text: 'Infrastruktura i wdrożenia w chmurze.' },
+        { icon: 'shield', text: 'Bezpieczeństwo wbudowane od podstaw.' },
+        { icon: 'bolt', text: 'Automatyzacja i praktyczne użycie AI.' },
+        { icon: 'branch', text: 'Ciągły rozwój dokumentowany publicznie.' },
+      ],
+      roleLabel: 'Rola',
+      roleValue: 'Application Support · Cloud & Dev',
+      stackLabel: 'Specjalizacja',
+      stackValue: 'Cloud · Backend · Frontend · Bazy danych · AI',
+      locationLabel: 'Lokalizacja',
+      locationValue: 'Hiszpania',
+      emailLabel: 'E-mail',
+      copyEmail: 'Kopiuj adres',
+      copiedEmail: 'Skopiowano',
+      cvBannerTitle: 'CV techniczne',
+      cvBannerSubtitle: 'Operacje chmurowe, własne projekty i ścieżka techniczna',
+      cvCta: 'Zobacz CV',
+    },
+    intelBanner: {
+      regionLabel: 'Najnowsze oficjalne wiadomości z branży IT, AI i cyberbezpieczeństwa',
+      badge: 'Tech News',
+      loading: 'Ładowanie Nowości Tech...',
+      previousItem: 'Poprzednia wiadomość',
+      nextItem: 'Następna wiadomość',
+      viewAll: 'Nowości Tech',
+      viewAllAria: 'Otwórz pełną stronę Nowości Tech',
+    },
+    about: {
+      title: 'O mnie',
+      paragraphs: [
+        'Od blisko trzech lat rozwijam swoje umiejętności i tworzę oprogramowanie, a obecnie pracuję w zespole wsparcia aplikacji i środowisk chmurowych w DigitelTS. Koncentruję się na rozwoju jako full-stack developer, łącząc technologie webowe, bazy danych, chmurę oraz praktyczną integrację AI z solidnymi zasadami bezpieczeństwa.',
+        'Stale poszerzam wiedzę i dokumentuję rozwiązywane problemy. W tym portfolio prezentuję działające projekty, które buduję zarówno z myślą o rozwoju kariery, jak i współpracy freelance.',
+      ],
+    },
+    projects: {
+      title: 'Projekty',
+      loading: 'Ładowanie projektów...',
+      error: 'Nie udało się teraz załadować projektów.',
+      empty: 'Projekty pojawią się wkrótce.',
+      present: 'Obecnie',
+      expandAria: 'Pokaż lub ukryj szczegóły projektu',
+      noDescription: 'Brak opisu.',
+      visitLive: 'Otwórz stronę',
+      viewRepo: 'GitHub',
+      statusLabels: {
+        en_desarrollo: 'W trakcie',
+        active: 'Aktywny',
+        completado: 'Ukończony',
+        completed: 'Ukończony',
+        pausado: 'Wstrzymany',
+        paused: 'Wstrzymany',
+      },
+    },
+    contact: {
+      title: 'Kontakt',
+      subtitle: 'Masz pomysł na projekt lub chcesz porozmawiać o kodzie i chmurze? Napisz do mnie.',
+      emailTitle: 'E-mail',
+      emailSubtitle: 'carlosdg.dev@outlook.com',
+      githubTitle: 'GitHub',
+      githubSubtitle: '@carlosdg9',
+      linkedinTitle: 'LinkedIn',
+      linkedinSubtitle: '/in/carlosendiaz',
+    },
+    footer: {
+      builtWith: 'Zbudowane z użyciem React, TypeScript i Tailwind CSS.',
+      rights: 'Carlos Díaz',
+    },
+  },
+  de: {
+    nav: {
+      primaryNavAria: 'Hauptnavigation',
+      about: 'Über mich',
+      projects: 'Projekte',
+      techNews: 'Tech-Neuheiten',
+      techNewsAria: 'Tech-Neuheiten öffnen: Aktuelles aus IT, KI & Cybersicherheit',
+      contact: 'Kontakt',
+      cv: 'CV',
+      cvAria: 'Technischen Lebenslauf ansehen',
+      learn: 'Learn',
+      learnAria: 'Technische Dokumentation auf learn.carlosdiaz.pro öffnen',
+      toggleTheme: 'Helles oder dunkles Design umschalten',
+      toggleLanguage: 'Sprache wechseln',
+      selectLanguageAria: 'Website-Sprache auswählen',
+      homeAria: 'Nach oben',
+    },
+    hero: {
+      badge: 'Verfügbar',
+      highlights: [
+        { icon: 'verified', text: 'Webentwicklung mit Full-Stack-Fokus.' },
+        { icon: 'cloud', text: 'Cloud-Infrastruktur & Deployments.' },
+        { icon: 'shield', text: 'Security Best Practices von Anfang an.' },
+        { icon: 'bolt', text: 'Automatisierung & praxisnahe KI-Lösungen.' },
+        { icon: 'branch', text: 'Kontinuierliches Lernen, öffentlich dokumentiert.' },
+      ],
+      roleLabel: 'Rolle',
+      roleValue: 'Application Support · Cloud & Dev',
+      stackLabel: 'Fokus',
+      stackValue: 'Cloud · Backend · Frontend · Datenbanken · KI',
+      locationLabel: 'Standort',
+      locationValue: 'Spanien',
+      emailLabel: 'E-Mail',
+      copyEmail: 'E-Mail kopieren',
+      copiedEmail: 'Kopiert',
+      cvBannerTitle: 'Technischer Lebenslauf',
+      cvBannerSubtitle: 'Cloud-Betrieb, eigene Softwareprojekte & Qualifikationen',
+      cvCta: 'Lebenslauf öffnen',
+    },
+    intelBanner: {
+      regionLabel: 'Aktuelle offizielle Updates aus IT, KI und Cybersicherheit',
+      badge: 'Tech News',
+      loading: 'Tech-Neuheiten werden geladen...',
+      previousItem: 'Vorherige Meldung',
+      nextItem: 'Nächste Meldung',
+      viewAll: 'Tech-Neuheiten',
+      viewAllAria: 'Alle Tech-Neuheiten öffnen',
+    },
+    about: {
+      title: 'Über mich',
+      paragraphs: [
+        'Seit fast drei Jahren entwickle ich Software und vertiefe meine Kenntnisse rund um moderne Web- und Cloud-Architekturen. Derzeit arbeite ich im Application Support und Cloud-Betrieb bei DigitelTS und verbinde dabei Backend, Frontend, Datenbanken sowie sichere KI-Workflows.',
+        'Dieses Portfolio zeigt reale, laufende Projekte für meine berufliche Weiterentwicklung und Freelance-Zusammenarbeit – ergänzt durch meine öffentliche Wissensbasis.',
+      ],
+    },
+    projects: {
+      title: 'Projekte',
+      loading: 'Projekte werden geladen...',
+      error: 'Projekte konnten gerade nicht geladen werden.',
+      empty: 'Projekte folgen in Kürze.',
+      present: 'Heute',
+      expandAria: 'Projektdetails ein- oder ausblenden',
+      noDescription: 'Keine Beschreibung verfügbar.',
+      visitLive: 'Live ansehen',
+      viewRepo: 'GitHub',
+      statusLabels: {
+        en_desarrollo: 'In Arbeit',
+        active: 'Aktiv',
+        completado: 'Abgeschlossen',
+        completed: 'Abgeschlossen',
+        pausado: 'Pausiert',
+        paused: 'Pausiert',
+      },
+    },
+    contact: {
+      title: 'Kontakt',
+      subtitle: 'Du planst ein Projekt oder möchtest über Software und Cloud sprechen? Schreib mir gern.',
+      emailTitle: 'E-Mail',
+      emailSubtitle: 'carlosdg.dev@outlook.com',
+      githubTitle: 'GitHub',
+      githubSubtitle: '@carlosdg9',
+      linkedinTitle: 'LinkedIn',
+      linkedinSubtitle: '/in/carlosendiaz',
+    },
+    footer: {
+      builtWith: 'Erstellt mit React, TypeScript & Tailwind CSS.',
+      rights: 'Carlos Díaz',
+    },
+  },
+  fr: {
+    nav: {
+      primaryNavAria: 'Navigation principale',
+      about: 'À propos',
+      projects: 'Projets',
+      techNews: 'Nouveautés Tech',
+      techNewsAria: 'Ouvrir Nouveautés Tech : actualités officielles Tech, IA et Cyber',
+      contact: 'Contact',
+      cv: 'CV',
+      cvAria: 'Voir le CV technique',
+      learn: 'Learn',
+      learnAria: 'Ouvrir la documentation technique sur learn.carlosdiaz.pro',
+      toggleTheme: 'Basculer entre le thème clair et sombre',
+      toggleLanguage: 'Changer de langue',
+      selectLanguageAria: 'Choisir la langue du site',
+      homeAria: "Retour en haut",
+    },
+    hero: {
+      badge: 'Disponible',
+      highlights: [
+        { icon: 'verified', text: 'Développement web orienté full-stack.' },
+        { icon: 'cloud', text: 'Infrastructure cloud et déploiements.' },
+        { icon: 'shield', text: 'Sécurité intégrée dès la conception.' },
+        { icon: 'bolt', text: 'Automatisation et IA appliquée.' },
+        { icon: 'branch', text: 'Apprentissage continu documenté en public.' },
+      ],
+      roleLabel: 'Poste',
+      roleValue: 'Application Support · Cloud & Dev',
+      stackLabel: 'Expertise',
+      stackValue: 'Cloud · Backend · Frontend · BDD · IA',
+      locationLabel: 'Localisation',
+      locationValue: 'Espagne',
+      emailLabel: 'E-mail',
+      copyEmail: 'Copier l’e-mail',
+      copiedEmail: 'Copié',
+      cvBannerTitle: 'CV technique',
+      cvBannerSubtitle: 'Opérations cloud, projets personnels et parcours technique',
+      cvCta: 'Voir le CV',
+    },
+    intelBanner: {
+      regionLabel: 'Dernières annonces officielles en Tech, IA et Cybersécurité',
+      badge: 'Tech News',
+      loading: 'Chargement des Nouveautés Tech...',
+      previousItem: 'Actualité précédente',
+      nextItem: 'Actualité suivante',
+      viewAll: 'Nouveautés Tech',
+      viewAllAria: 'Ouvrir le fil complet Nouveautés Tech',
+    },
+    about: {
+      title: 'À propos',
+      paragraphs: [
+        'Je conçois et développe des logiciels depuis près de trois ans et travaille actuellement en support applicatif et opérations cloud chez DigitelTS. Mon objectif est de consolider un profil full-stack alliant web, bases de données, cloud et IA pratique avec des standards de sécurité exigeants.',
+        'Ce portfolio rassemble mes projets concrets et vérifiables, ainsi que mon espace ouvert où je documente ce que j’expérimente et résous en production.',
+      ],
+    },
+    projects: {
+      title: 'Projets',
+      loading: 'Chargement des projets...',
+      error: 'Impossible de charger les projets pour le moment.',
+      empty: 'Projets à venir.',
+      present: 'Aujourd’hui',
+      expandAria: 'Afficher ou masquer les détails du projet',
+      noDescription: 'Aucune description disponible.',
+      visitLive: 'Voir le site',
+      viewRepo: 'GitHub',
+      statusLabels: {
+        en_desarrollo: 'En cours',
+        active: 'Actif',
+        completado: 'Terminé',
+        completed: 'Terminé',
+        pausado: 'En pause',
+        paused: 'En pause',
+      },
+    },
+    contact: {
+      title: 'Contact',
+      subtitle: 'Un projet en tête ou envie d’échanger sur le dev et le cloud ? Écrivez-moi.',
+      emailTitle: 'E-mail',
+      emailSubtitle: 'carlosdg.dev@outlook.com',
+      githubTitle: 'GitHub',
+      githubSubtitle: '@carlosdg9',
+      linkedinTitle: 'LinkedIn',
+      linkedinSubtitle: '/in/carlosendiaz',
+    },
+    footer: {
+      builtWith: 'Conçu avec React, TypeScript et Tailwind CSS.',
+      rights: 'Carlos Díaz',
+    },
+  },
+  it: {
+    nav: {
+      primaryNavAria: 'Navigazione principale',
+      about: 'Chi sono',
+      projects: 'Progetti',
+      techNews: 'Novità Tech',
+      techNewsAria: 'Apri Novità Tech: aggiornamenti ufficiali su tecnologia, IA e cybersicurezza',
+      contact: 'Contatti',
+      cv: 'CV',
+      cvAria: 'Vedi il curriculum tecnico',
+      learn: 'Learn',
+      learnAria: 'Apri la documentazione tecnica su learn.carlosdiaz.pro',
+      toggleTheme: 'Cambia tema chiaro o scuro',
+      toggleLanguage: 'Cambia lingua',
+      selectLanguageAria: 'Seleziona la lingua del sito',
+      homeAria: 'Torna all’inizio',
+    },
+    hero: {
+      badge: 'Disponibile',
+      highlights: [
+        { icon: 'verified', text: 'Sviluppo web con approccio full-stack.' },
+        { icon: 'cloud', text: 'Infrastruttura e deploy su cloud.' },
+        { icon: 'shield', text: 'Sicurezza integrata fin dalla progettazione.' },
+        { icon: 'bolt', text: 'Automazione e soluzioni pratiche con IA.' },
+        { icon: 'branch', text: 'Apprendimento continuo, documentato in pubblico.' },
+      ],
+      roleLabel: 'Ruolo',
+      roleValue: 'Application Support · Cloud & Dev',
+      stackLabel: 'Focus',
+      stackValue: 'Cloud · Backend · Frontend · Database · IA',
+      locationLabel: 'Posizione',
+      locationValue: 'Spagna',
+      emailLabel: 'Email',
+      copyEmail: 'Copia email',
+      copiedEmail: 'Copiato',
+      cvBannerTitle: 'Curriculum tecnico',
+      cvBannerSubtitle: 'Operazioni cloud, progetti reali e percorso tecnico',
+      cvCta: 'Apri CV',
+    },
+    intelBanner: {
+      regionLabel: 'Ultime novità ufficiali su tecnologia, IA e cybersicurezza',
+      badge: 'Tech News',
+      loading: 'Caricamento Novità Tech...',
+      previousItem: 'Notizia precedente',
+      nextItem: 'Notizia successiva',
+      viewAll: 'Novità Tech',
+      viewAllAria: 'Apri tutte le Novità Tech',
+    },
+    about: {
+      title: 'Chi sono',
+      paragraphs: [
+        'Studio e sviluppo software da quasi tre anni e oggi lavoro nel supporto applicativo e operazioni cloud presso DigitelTS. Unisco sviluppo web full-stack, database, cloud e integrazione concreta di IA seguendo solide pratiche di sicurezza.',
+        'Questo portfolio raccoglie i progetti reali che costruisco per crescere professionalmente e collaborare anche come freelance, insieme al mio spazio pubblico di documentazione tecnica.',
+      ],
+    },
+    projects: {
+      title: 'Progetti',
+      loading: 'Caricamento progetti...',
+      error: 'Impossibile caricare i progetti in questo momento.',
+      empty: 'Progetti in arrivo.',
+      present: 'Attuale',
+      expandAria: 'Mostra o nascondi i dettagli del progetto',
+      noDescription: 'Nessuna descrizione disponibile.',
+      visitLive: 'Vai al sito',
+      viewRepo: 'GitHub',
+      statusLabels: {
+        en_desarrollo: 'In sviluppo',
+        active: 'Attivo',
+        completado: 'Completato',
+        completed: 'Completato',
+        pausado: 'In pausa',
+        paused: 'In pausa',
+      },
+    },
+    contact: {
+      title: 'Contatti',
+      subtitle: 'Hai un progetto in mente o vuoi parlare di sviluppo e infrastruttura? Scrivimi.',
+      emailTitle: 'Email',
+      emailSubtitle: 'carlosdg.dev@outlook.com',
+      githubTitle: 'GitHub',
+      githubSubtitle: '@carlosdg9',
+      linkedinTitle: 'LinkedIn',
+      linkedinSubtitle: '/in/carlosendiaz',
+    },
+    footer: {
+      builtWith: 'Realizzato con React, TypeScript e Tailwind CSS.',
+      rights: 'Carlos Díaz',
+    },
+  },
 }
 
 function readLangCookie(): Language | null {
   const match = document.cookie.match(/(?:^|; )cd_lang=([^;]*)/)
   const value = match ? decodeURIComponent(match[1]) : null
-  return value === 'es' || value === 'en' ? value : null
+  return isSupportedLanguage(value) ? value : null
 }
 
 function writeLangCookie(lang: Language) {
@@ -191,8 +561,8 @@ function writeLangCookie(lang: Language) {
 
 function getInitialLanguage(): Language {
   const params = new URLSearchParams(window.location.search)
-  const urlLang = params.get('lang')
-  if (urlLang === 'es' || urlLang === 'en') {
+  const urlLang = params.get('lang')?.toLowerCase()
+  if (isSupportedLanguage(urlLang)) {
     localStorage.setItem('lang', urlLang)
     writeLangCookie(urlLang)
     return urlLang
@@ -200,8 +570,11 @@ function getInitialLanguage(): Language {
   const cookieLang = readLangCookie()
   if (cookieLang) return cookieLang
   const stored = localStorage.getItem('lang')
-  if (stored === 'es' || stored === 'en') return stored
-  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
+  if (isSupportedLanguage(stored)) return stored
+
+  const browserPrefix = navigator.language.toLowerCase().split(/[-_]/)[0]
+  if (isSupportedLanguage(browserPrefix)) return browserPrefix
+  return 'en'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -224,7 +597,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }
 
   function toggleLanguage() {
-    setLang(lang === 'es' ? 'en' : 'es')
+    const idx = SUPPORTED_LANGUAGES.findIndex((entry) => entry.code === lang)
+    const next = SUPPORTED_LANGUAGES[(idx + 1) % SUPPORTED_LANGUAGES.length]
+    setLang(next.code)
   }
 
   return (

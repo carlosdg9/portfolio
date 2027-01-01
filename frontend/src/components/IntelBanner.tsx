@@ -9,6 +9,7 @@ import {
   selectTopSignalItems,
   type RadarSeverity,
 } from '../lib/radar'
+import { getCategoryLabel } from '../pulse/pulseData'
 
 const ROTATE_INTERVAL_MS = 6500
 const MAX_BANNER_ITEMS = 6
@@ -72,7 +73,7 @@ function IntelBanner({
   maxItems = MAX_BANNER_ITEMS,
   rotateIntervalMs = ROTATE_INTERVAL_MS,
 }: IntelBannerProps) {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const prefersReducedMotion = usePrefersReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
@@ -192,7 +193,7 @@ function IntelBanner({
               <span
                 className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-tight ${categoryStyle}`}
               >
-                {activeItem.category}
+                {getCategoryLabel(activeItem.category, lang)}
               </span>
 
               <a
@@ -266,8 +267,6 @@ function IntelBanner({
 
           <a
             href={RADAR_FULL_VIEW_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             aria-label={t.intelBanner.viewAllAria}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-background px-2 py-1 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
           >

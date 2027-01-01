@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const RADAR_DEFAULT_BASE_URL = 'https://data.carlosdiaz.pro'
-export const RADAR_FULL_VIEW_URL = '/pulse'
+export const RADAR_FULL_VIEW_URL = '/tech-news'
 export const RADAR_TIMEOUT_MS = 5000
 
 const HTML_ENTITY_MAP: Record<string, string> = {
@@ -12,11 +12,18 @@ const HTML_ENTITY_MAP: Record<string, string> = {
   '&apos;': "'",
   '&lt;': '<',
   '&gt;': '>',
+  '&mdash;': '—',
+  '&ndash;': '–',
+  '&rsquo;': '’',
+  '&lsquo;': '‘',
+  '&ldquo;': '“',
+  '&rdquo;': '”',
+  '&hellip;': '…',
 }
 
 export function decodeBasicHtmlEntities(value: string): string {
   return value
-    .replace(/&(nbsp|amp|quot|#39|apos|lt|gt);/gi, (match) => {
+    .replace(/&(nbsp|amp|quot|#39|apos|lt|gt|mdash|ndash|rsquo|lsquo|ldquo|rdquo|hellip);/gi, (match) => {
       const normalized = match.toLowerCase()
       return HTML_ENTITY_MAP[normalized] ?? match
     })
@@ -53,6 +60,15 @@ export const RADAR_HEALTH_STATUSES = ['OK', 'DEGRADED', 'FAILED'] as const
 export const RadarHealthStatusSchema = z.enum(RADAR_HEALTH_STATUSES)
 export type RadarHealthStatus = z.infer<typeof RadarHealthStatusSchema>
 
+export const GeoPointSchema = z.object({
+  country_code: z.string().trim().regex(/^[A-Z]{2}$/, 'ISO-3166 alpha-2 code required'),
+  label: z.string().trim().min(1).max(120).transform(decodeBasicHtmlEntities),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+})
+
+export type GeoPoint = z.infer<typeof GeoPointSchema>
+
 export const RadarItemSchema = z.object({
   id: z.string().trim().min(1).max(128),
   title: z
@@ -63,14 +79,29 @@ export const RadarItemSchema = z.object({
     .transform(decodeBasicHtmlEntities)
     .refine((v) => v.length > 0, 'Title cannot be empty'),
   summary: z.string().max(2000).optional().default('').transform(decodeBasicHtmlEntities),
+  excerpt: z
+    .string()
+    .max(2500)
+    .nullable()
+    .optional()
+    .transform((v) => (v ? decodeBasicHtmlEntities(v) : undefined)),
+  highlights: z
+    .array(z.string().trim().min(1).max(400).transform(decodeBasicHtmlEntities))
+    .max(8)
+    .optional()
+    .default([]),
   url: z.string().trim().refine(isSafeHttpsUrl, 'URL must be a valid https:// URL'),
   source: z.string().trim().min(1).max(160),
+  source_id: z.string().trim().min(1).max(64).nullable().optional(),
+  extraction_layer: z.string().trim().min(1).max(64).nullable().optional(),
   category: z.string().trim().min(1).max(64),
   severity: RadarSeveritySchema,
   ingestion_method: RadarIngestionMethodSchema,
   published_at: z.string().trim().refine(isValidIsoTimestamp, 'Invalid published_at timestamp'),
   fetched_at: z.string().trim().refine(isValidIsoTimestamp, 'Invalid fetched_at timestamp'),
   tags: z.array(z.string().trim().min(1).max(64)).optional().default([]),
+  source_origin: GeoPointSchema.nullable().optional(),
+  mentioned_countries: z.array(GeoPointSchema).max(12).optional().default([]),
 })
 
 export type RadarItem = z.infer<typeof RadarItemSchema>
@@ -154,6 +185,7 @@ export const RadarSourceHealthSchema = z.object({
     .default(null),
   items_count: z.number().int().nonnegative().optional().default(0),
   error: z.string().max(500).nullable().optional().default(null),
+  origin: GeoPointSchema.nullable().optional(),
 })
 
 export type RadarSourceHealth = z.infer<typeof RadarSourceHealthSchema>
@@ -183,6 +215,17 @@ const INFORMATIONAL_NOISE_RE =
 
 export function isInformationalNoiseItem(item: Pick<RadarItem, 'summary'>): boolean {
   return INFORMATIONAL_NOISE_RE.test(item.summary)
+}
+
+export function getItemCountryCodes(item: RadarItem): string[] {
+  const codes = new Set<string>()
+  if (item.source_origin?.country_code) {
+    codes.add(item.source_origin.country_code)
+  }
+  for (const country of item.mentioned_countries ?? []) {
+    codes.add(country.country_code)
+  }
+  return Array.from(codes)
 }
 
 export function parseLatestFeed(raw: unknown): LatestFeed | null {

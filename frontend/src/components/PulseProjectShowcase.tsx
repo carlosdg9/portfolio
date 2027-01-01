@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLanguage } from '../lib/language'
 import {
+  RADAR_FULL_VIEW_URL,
   fetchLatestRadar,
   fetchRadarHealth,
   isSafeHttpsUrl,
@@ -18,7 +19,7 @@ import {
   getCategoryLabel,
 } from '../pulse/pulseData'
 
-const PULSE_STACK = [
+const TECH_NEWS_STACK = [
   'Python 3.12',
   'Cloudflare R2 + WAF',
   'Pydantic v2 / Zod',
@@ -128,7 +129,7 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
           </button>
 
           <Link
-            to="/pulse"
+            to={RADAR_FULL_VIEW_URL}
             aria-label={copy.projectCardOpenFeed}
             title={copy.projectCardOpenFeed}
             className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
@@ -175,7 +176,6 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
                 {copy.projectCardPitch}
               </p>
 
-              {/* Live Breathing Telemetry Strip (proves the pipeline is actively running right now) */}
               {activeItem && isSafeHttpsUrl(activeItem.url) && (
                 <div className="rounded-xl border border-line bg-background p-3 shadow-2xs">
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground">
@@ -239,7 +239,7 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
                       </div>
 
                       <Link
-                        to="/pulse"
+                        to={RADAR_FULL_VIEW_URL}
                         className="block line-clamp-1 text-xs font-medium text-foreground underline-offset-4 hover:underline sm:text-sm"
                       >
                         {activeItem.title}
@@ -249,10 +249,10 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
                 </div>
               )}
 
-              {/* Direct interactive entry points: Live Feed + 3D Global Network + GitHub */}
+              {/* Direct interactive entry points */}
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  to="/pulse"
+                  to={RADAR_FULL_VIEW_URL}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-foreground bg-foreground px-3 py-1 font-mono text-xs font-medium text-background transition-opacity hover:opacity-90"
                 >
                   <span>{copy.projectCardOpenFeed}</span>
@@ -269,7 +269,7 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
                 </Link>
 
                 <Link
-                  to="/pulse?view=network"
+                  to={`${RADAR_FULL_VIEW_URL}?view=network`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <svg
@@ -311,7 +311,7 @@ export default function PulseProjectShowcase({ baseUrl }: PulseProjectShowcasePr
               </div>
 
               <ul className="flex flex-wrap gap-1.5">
-                {PULSE_STACK.map((tech) => (
+                {TECH_NEWS_STACK.map((tech) => (
                   <li
                     key={tech}
                     className="rounded-md border border-line bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground"

@@ -41,6 +41,18 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/pulse",
+      "destination": "/tech-news",
+      "permanent": true
+    },
+    {
+      "source": "/radar",
+      "destination": "/tech-news",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!assets/|favicon-cd\\.svg|robots\\.txt|sitemap\\.xml|\\.).*)",
