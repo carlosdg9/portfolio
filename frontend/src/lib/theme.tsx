@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ThemeContext, type Theme } from './theme-context'
+import { flushSync } from 'react-dom'
+import { ThemeContext, type Theme, type ThemeTransitionOrigin } from './theme-context'
 
 function readThemeCookie(): Theme | null {
   const match = document.cookie.match(/(?:^|; )cd_theme=([^;]*)/)
@@ -24,6 +25,11 @@ function getInitialTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
@@ -39,13 +45,74 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener('change', listener)
   }, [])
 
-  function toggleTheme() {
-    setTheme((current) => {
-      const next: Theme = current === 'dark' ? 'light' : 'dark'
-      localStorage.setItem('theme', next)
-      writeThemeCookie(next)
-      return next
-    })
+  function commitTheme(next: Theme) {
+    localStorage.setItem('theme', next)
+    writeThemeCookie(next)
+    document.documentElement.classList.toggle('dark', next === 'dark')
+    setTheme(next)
+  }
+
+  function toggleTheme(origin?: ThemeTransitionOrigin) {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+
+    const canUseViewTransition =
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      typeof document.startViewTransition === 'function' &&
+      !prefersReducedMotion() &&
+      typeof document.documentElement.animate === 'function'
+
+    if (!canUseViewTransition) {
+      commitTheme(next)
+      return
+    }
+
+    const x = origin?.x ?? window.innerWidth / 2
+    const y = origin?.y ?? window.innerHeight / 2
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )
+
+    const root = document.documentElement
+    root.classList.add('theme-transitioning')
+
+    try {
+      const transition = document.startViewTransition(() => {
+        flushSync(() => {
+          commitTheme(next)
+        })
+      })
+
+      void transition.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 540,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          )
+        })
+        .catch(() => {
+          // Graceful fallback if View Transition is aborted
+        })
+
+      void transition.finished
+        .catch(() => {})
+        .finally(() => {
+          root.classList.remove('theme-transitioning')
+        })
+    } catch {
+      root.classList.remove('theme-transitioning')
+      commitTheme(next)
+    }
   }
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>

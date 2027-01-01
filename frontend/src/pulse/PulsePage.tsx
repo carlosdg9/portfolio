@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useLanguage } from '../lib/language'
 import { useTheme } from '../lib/theme-context'
 import Footer from '../components/Footer'
+import LanguageSwitcher from '../components/LanguageSwitcher'
 import { Panel } from '../components/Panel'
+import ThemeToggleButton from '../components/ThemeToggleButton'
 import {
   fetchLatestRadar,
   fetchRadarArchiveIndex,
@@ -13,6 +15,7 @@ import {
   mergeUniqueRadarItems,
   type RadarItem,
 } from '../lib/radar'
+import NewsDetailDrawer from './NewsDetailDrawer'
 import { PULSE_COPY, PULSE_SOURCE_NODES, formatPulseSync } from './pulseData'
 import PulseFeedView from './PulseFeedView'
 import PulseNetworkView from './PulseNetworkView'
@@ -24,20 +27,45 @@ export interface PulsePageProps {
 }
 
 export default function PulsePage({ baseUrl }: PulsePageProps) {
-  const { theme, toggleTheme } = useTheme()
-  const { lang, setLang, t } = useLanguage()
+  const { theme } = useTheme()
+  const { lang, t } = useLanguage()
   const copy = PULSE_COPY[lang]
 
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab: PulseTab = searchParams.get('view') === 'network' ? 'network' : 'signals'
+  const selectedCountry = searchParams.get('country')?.toUpperCase() || null
 
   const [archivedItems, setArchivedItems] = useState<RadarItem[]>([])
   const [loadedMonths, setLoadedMonths] = useState<Record<string, boolean>>({})
   const [loadingMonth, setLoadingMonth] = useState<string | null>(null)
+  const [selectedItem, setSelectedItem] = useState<RadarItem | null>(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+
+  // Keep page SEO title & meta description aligned with the active language
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = copy.seoTitle
+    let metaDesc = document.querySelector('meta[name="description"]')
+    const createdMeta = !metaDesc
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta')
+      metaDesc.setAttribute('name', 'description')
+      document.head.appendChild(metaDesc)
+    }
+    const previousDesc = metaDesc.getAttribute('content')
+    metaDesc.setAttribute('content', copy.seoDescription)
+    return () => {
+      document.title = previousTitle
+      if (createdMeta) {
+        metaDesc?.remove()
+      } else if (previousDesc !== null) {
+        metaDesc?.setAttribute('content', previousDesc)
+      }
+    }
+  }, [copy.seoTitle, copy.seoDescription])
 
   // Parallel client queries (shared cache keys with Home's live project card)
   const latestQuery = useQuery({
@@ -84,11 +112,26 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
   )
 
   function switchTab(next: PulseTab) {
+    const nextParams = new URLSearchParams(searchParams)
     if (next === 'network') {
-      setSearchParams({ view: 'network' }, { replace: true })
+      nextParams.set('view', 'network')
     } else {
-      setSearchParams({}, { replace: true })
+      nextParams.delete('view')
     }
+    setSearchParams(nextParams, { replace: true })
+  }
+
+  function handleSelectCountry(countryCode: string | null, switchToFeed = false) {
+    const nextParams = new URLSearchParams(searchParams)
+    if (countryCode) {
+      nextParams.set('country', countryCode.toUpperCase())
+    } else {
+      nextParams.delete('country')
+    }
+    if (switchToFeed) {
+      nextParams.delete('view')
+    }
+    setSearchParams(nextParams, { replace: true })
   }
 
   const health = healthQuery.data ?? null
@@ -109,7 +152,7 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
 
   return (
     <div className="min-h-screen bg-surface/35 text-foreground dark:bg-background">
-      {/* Dedicated CD / pulse Top Bar (decoupled from CD / learn sidebar & search) */}
+      {/* Dedicated Tech News Top Bar */}
       <header className="sticky top-0 z-40 border-b border-line bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-3 sm:h-14 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
@@ -125,7 +168,9 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
             <span className="text-muted-foreground/60" aria-hidden="true">
               /
             </span>
-            <span className="font-semibold tracking-tight text-foreground">{copy.appTitle}</span>
+            <span className="truncate font-semibold tracking-tight text-foreground">
+              {copy.appTitle}
+            </span>
             <span className="hidden h-3.5 w-px bg-line sm:inline-block" aria-hidden="true" />
             <Link
               to="/"
@@ -156,74 +201,8 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
 
             <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
 
-            <div
-              role="group"
-              aria-label={t.nav.toggleLanguage}
-              className="flex h-10 items-center rounded-xl border border-line bg-surface p-1 font-mono text-xs sm:h-8 sm:rounded-lg sm:p-0.5 sm:text-[11px]"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('es')}
-                aria-pressed={lang === 'es'}
-                className={`flex h-full min-w-10 touch-manipulation items-center justify-center rounded-lg px-2.5 transition-colors sm:min-w-8 sm:rounded-md sm:px-2 ${
-                  lang === 'es'
-                    ? 'bg-background font-medium text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                ES
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                aria-pressed={lang === 'en'}
-                className={`flex h-full min-w-10 touch-manipulation items-center justify-center rounded-lg px-2.5 transition-colors sm:min-w-8 sm:rounded-md sm:px-2 ${
-                  lang === 'en'
-                    ? 'bg-background font-medium text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                EN
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={t.nav.toggleTheme}
-              title={t.nav.toggleTheme}
-              className="flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-line bg-surface text-foreground transition-colors hover:bg-muted sm:size-8 sm:rounded-lg"
-            >
-              {theme === 'dark' ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  className="size-4.5 sm:size-4"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path
-                    strokeLinecap="round"
-                    d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  className="size-4.5 sm:size-4"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
-                  />
-                </svg>
-              )}
-            </button>
+            <LanguageSwitcher />
+            <ThemeToggleButton />
           </div>
         </div>
       </header>
@@ -270,7 +249,7 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div
                 role="tablist"
-                aria-label="CD / pulse views"
+                aria-label={copy.appTitle}
                 className="inline-flex w-full rounded-xl border border-line bg-surface p-1 sm:w-auto"
               >
                 <button
@@ -362,13 +341,31 @@ export default function PulsePage({ baseUrl }: PulsePageProps) {
             loadedMonths={loadedMonths}
             loadingMonth={loadingMonth}
             onLoadMonth={(month) => void handleLoadMonth(month)}
+            selectedCountry={selectedCountry}
+            onSelectCountry={(code) => handleSelectCountry(code, false)}
+            onOpenItem={(item) => setSelectedItem(item)}
           />
         ) : (
-          <PulseNetworkView lang={lang} theme={theme} items={allItems} health={health} />
+          <PulseNetworkView
+            lang={lang}
+            theme={theme}
+            items={allItems}
+            health={health}
+            activeCountryFilter={selectedCountry}
+            onFilterCountry={(code, switchToFeed) => handleSelectCountry(code, switchToFeed)}
+            onOpenItem={(item) => setSelectedItem(item)}
+          />
         )}
 
         <Footer />
       </main>
+
+      <NewsDetailDrawer
+        item={selectedItem}
+        lang={lang}
+        onClose={() => setSelectedItem(null)}
+        onSelectCountry={(code) => handleSelectCountry(code, true)}
+      />
     </div>
   )
 }

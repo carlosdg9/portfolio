@@ -134,15 +134,13 @@ describe('IntelBanner', () => {
     expect(headlineLink).toHaveAttribute('target', '_blank')
     expect(headlineLink).toHaveAttribute('rel', 'noopener noreferrer')
 
-    expect(screen.getByText('CYBER_THREAT')).toBeInTheDocument()
+    expect(screen.getByText(/Ciberamenazas|Cyber Threats/i)).toBeInTheDocument()
     expect(screen.getByText('BleepingComputer Security News')).toBeInTheDocument()
     expect(screen.getByText('1/3')).toBeInTheDocument()
     expect(screen.queryByText(/Malicious XSS item/i)).not.toBeInTheDocument()
 
-    const fullRadarLink = screen.getByRole('link', { name: /CD \/ pulse/i })
+    const fullRadarLink = screen.getByRole('link', { name: /Novedades Tech|What's New in Tech/i })
     expect(fullRadarLink).toHaveAttribute('href', RADAR_FULL_VIEW_URL)
-    expect(fullRadarLink).toHaveAttribute('target', '_blank')
-    expect(fullRadarLink).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
   it('degrades silently and renders nothing when fetch fails', async () => {

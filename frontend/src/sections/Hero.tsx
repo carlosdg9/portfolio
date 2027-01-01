@@ -75,7 +75,7 @@ function Hero() {
   const { lang, t } = useLanguage()
   const [highlightIndex, setHighlightIndex] = useState(0)
   const [copied, setCopied] = useState(false)
-  const learnHref = lang === 'en' ? 'https://learn.carlosdiaz.pro/en/' : 'https://learn.carlosdiaz.pro/'
+  const learnHref = lang === 'es' ? 'https://learn.carlosdiaz.pro/' : 'https://learn.carlosdiaz.pro/en/'
 
   useEffect(() => {
     const interval = window.setInterval(() => {

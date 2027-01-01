@@ -32,6 +32,10 @@ const FEATURED_PROJECTS: FeaturedProjectEntry[] = [
     description: {
       es: 'Espacio público de documentación técnica, arquitectura y problemas reales resueltos (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript y Vercel), con búsqueda indexada y soporte bilingüe ES/EN.',
       en: 'Public technical knowledge base and Learning in Public hub covering architecture, deployments, and real production troubleshooting (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, and Vercel), with indexed search and ES/EN i18n.',
+      pl: 'Publiczna baza wiedzy technicznej i centrum Learning in Public obejmujące architekturę, wdrożenia oraz rozwiązywanie realnych problemów produkcyjnych (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, Vercel).',
+      de: 'Öffentliche technische Wissensbasis (Learning in Public) über Architektur, Deployments und reales Production-Troubleshooting (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, Vercel).',
+      fr: 'Base de connaissances technique publique (Learning in Public) couvrant l’architecture, les déploiements et le dépannage réel en production (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, Vercel).',
+      it: 'Base di conoscenza tecnica pubblica (Learning in Public) su architettura, deploy e troubleshooting reale in produzione (FastAPI, MySQL, Docker, AWS EC2, Nginx/TLS, React, TypeScript, Vercel).',
     },
     stack: ['Astro', 'Starlight', 'TypeScript', 'Tailwind CSS', 'Pagefind', 'Vercel'],
     status: 'active',
@@ -40,6 +44,10 @@ const FEATURED_PROJECTS: FeaturedProjectEntry[] = [
     liveUrl: {
       es: 'https://learn.carlosdiaz.pro/',
       en: 'https://learn.carlosdiaz.pro/en/',
+      pl: 'https://learn.carlosdiaz.pro/en/',
+      de: 'https://learn.carlosdiaz.pro/en/',
+      fr: 'https://learn.carlosdiaz.pro/en/',
+      it: 'https://learn.carlosdiaz.pro/en/',
     },
     repoUrl: 'https://github.com/carlosdg9/learn',
   },

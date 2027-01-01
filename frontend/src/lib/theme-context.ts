@@ -2,7 +2,15 @@ import { createContext, useContext } from 'react'
 
 export type Theme = 'light' | 'dark'
 
-export const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null)
+export interface ThemeTransitionOrigin {
+  x: number
+  y: number
+}
+
+export const ThemeContext = createContext<{
+  theme: Theme
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void
+} | null>(null)
 
 export function useTheme() {
   const context = useContext(ThemeContext)

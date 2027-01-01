@@ -154,7 +154,7 @@ export interface CvInteractiveContent {
   }
 }
 
-export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
+export const CV_INTERACTIVE: Record<'es' | 'en', CvInteractiveContent> = {
   es: {
     backToPortfolio: 'carlosdiaz.pro',
     availableBadge: 'Disponible',
@@ -765,4 +765,8 @@ export const CV_INTERACTIVE: Record<Language, CvInteractiveContent> = {
       tags: ['Full-Stack', 'Cloud & DevOps', 'Security Best Practices'],
     },
   },
+}
+
+export function getCvInteractive(lang: Language): CvInteractiveContent {
+  return lang === 'es' ? CV_INTERACTIVE.es : CV_INTERACTIVE.en
 }
